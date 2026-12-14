@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.59.20 - 2026-12-14
+
+- **`serde` 1.0.229 → 1.0.230**, **`serde_json` 1.0.154 → 1.0.157**: dependency updates.
+
 ## 0.59.19 - 2026-11-25
 
 - Check that Innovid video progress pixels provide a percentage from 0 to 100.
