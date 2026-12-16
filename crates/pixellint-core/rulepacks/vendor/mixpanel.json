@@ -84,7 +84,17 @@
           "fix_hint": "Split the request into batches of at most 2000 records while retaining each record and its identity."
         }
       ],
-      "rules": []
+      "rules": [
+        {
+          "code": "vendor.mixpanel.body.request_size",
+          "kind": "max_body_bytes",
+          "max_bytes": 10485760,
+          "severity": "warning",
+          "message": "This Mixpanel request exceeds 10,485,760 bytes of uncompressed JSON.",
+          "fix_hint": "Split the events across smaller requests. Compression does not change the uncompressed size.",
+          "doc": "https://docs.mixpanel.com/reference/track-event"
+        }
+      ]
     },
     {
       "scope": "[]",
@@ -314,6 +324,15 @@
           "message": "Mixpanel /track keeps events from the last 5 days. A future time is overwritten with the current time. Use /import for older events.",
           "fix_hint": "Send a time within the last 5 days, or send the event through /import.",
           "doc": "https://docs.mixpanel.com/reference/track-event"
+        },
+        {
+          "code": "vendor.mixpanel.body.event_size",
+          "kind": "max_json_object_bytes",
+          "max_bytes": 1048575,
+          "severity": "warning",
+          "message": "This Mixpanel event contains at least 1,048,576 uncompressed JSON bytes. Mixpanel requires each event to be smaller than 1 MB.",
+          "fix_hint": "Reduce the event properties. Splitting the batch alone will leave this event oversized.",
+          "doc": "https://docs.mixpanel.com/reference/track-event"
         }
       ]
     },
@@ -332,7 +351,17 @@
           "fix_hint": "Split the request into batches of at most 2000 records while retaining each record and its identity."
         }
       ],
-      "rules": [],
+      "rules": [
+        {
+          "code": "vendor.mixpanel.body.request_size",
+          "kind": "max_body_bytes",
+          "max_bytes": 10485760,
+          "severity": "warning",
+          "message": "This Mixpanel request exceeds 10,485,760 bytes of uncompressed JSON.",
+          "fix_hint": "Split the events across smaller requests. Compression does not change the uncompressed size.",
+          "doc": "https://docs.mixpanel.com/reference/track-event"
+        }
+      ],
       "source_param": "data",
       "encoding": "base64_json",
       "condition": {
@@ -574,6 +603,15 @@
           "severity": "warning",
           "message": "Mixpanel /track keeps events from the last 5 days. A future time is overwritten with the current time. Use /import for older events.",
           "fix_hint": "Send a time within the last 5 days, or send the event through /import.",
+          "doc": "https://docs.mixpanel.com/reference/track-event"
+        },
+        {
+          "code": "vendor.mixpanel.body.event_size",
+          "kind": "max_json_object_bytes",
+          "max_bytes": 1048575,
+          "severity": "warning",
+          "message": "This Mixpanel event contains at least 1,048,576 uncompressed JSON bytes. Mixpanel requires each event to be smaller than 1 MB.",
+          "fix_hint": "Reduce the event properties. Splitting the batch alone will leave this event oversized.",
           "doc": "https://docs.mixpanel.com/reference/track-event"
         }
       ],
@@ -853,7 +891,17 @@
           "fix_hint": "Split the request into batches of at most 2000 records while retaining each record and its identity."
         }
       ],
-      "rules": [],
+      "rules": [
+        {
+          "code": "vendor.mixpanel.body.request_size",
+          "kind": "max_body_bytes",
+          "max_bytes": 10485760,
+          "severity": "warning",
+          "message": "This Mixpanel request exceeds 10,485,760 bytes of uncompressed JSON.",
+          "fix_hint": "Split the events across smaller requests. Compression does not change the uncompressed size.",
+          "doc": "https://docs.mixpanel.com/reference/track-event"
+        }
+      ],
       "source_param": "data",
       "encoding": "json",
       "condition": {
@@ -1092,6 +1140,15 @@
           "severity": "warning",
           "message": "Mixpanel /track keeps events from the last 5 days. A future time is overwritten with the current time. Use /import for older events.",
           "fix_hint": "Send a time within the last 5 days, or send the event through /import.",
+          "doc": "https://docs.mixpanel.com/reference/track-event"
+        },
+        {
+          "code": "vendor.mixpanel.body.event_size",
+          "kind": "max_json_object_bytes",
+          "max_bytes": 1048575,
+          "severity": "warning",
+          "message": "This Mixpanel event contains at least 1,048,576 uncompressed JSON bytes. Mixpanel requires each event to be smaller than 1 MB.",
+          "fix_hint": "Reduce the event properties. Splitting the batch alone will leave this event oversized.",
           "doc": "https://docs.mixpanel.com/reference/track-event"
         }
       ],

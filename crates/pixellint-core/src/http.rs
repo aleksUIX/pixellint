@@ -772,20 +772,9 @@ fn decode_request_with_form_hint(
                 decoded_body = Value::Object(fields);
             }
             "ndjson" => {
-                let mut values = Vec::new();
-                let mut valid = true;
-                for line in body.lines().filter(|line| !line.trim().is_empty()) {
-                    match serde_json::from_str::<Value>(line) {
-                        Ok(value) => values.push(value),
-                        Err(_) => {
-                            valid = false;
-                            break;
-                        }
-                    }
-                }
-                if valid {
-                    decoded_body = Value::Array(values);
-                    json_body = Some(decoded_body.to_string());
+                if let Ok((array, values)) = crate::json::ndjson_array(body) {
+                    decoded_body = values;
+                    json_body = Some(array);
                 } else {
                     violations.push(request_violation(
                         "invalid_ndjson",

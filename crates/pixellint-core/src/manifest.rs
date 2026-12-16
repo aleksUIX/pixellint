@@ -521,6 +521,8 @@ pub enum Assertion {
     MaxUrlLength { max_length: usize },
     /// Limit the complete JSON request's UTF-8 bytes, including whitespace.
     MaxBodyBytes { max_bytes: usize },
+    /// Limit the current JSON object from its opening through its closing brace.
+    MaxJsonObjectBytes { max_bytes: usize },
     /// When a parameter is present, another present parameter must equal a value.
     ValueWith {
         when: String,
@@ -1210,15 +1212,9 @@ impl ParamEncoding {
             Self::Base64Latin1Json => decode_base64_latin1_json(source),
             Self::PercentEncodedJson => decode_percent_encoded_json(source),
             Self::QueryParamsJson => decode_query_params_json(source),
-            Self::Ndjson => {
-                let values = source
-                    .lines()
-                    .filter(|line| !line.trim().is_empty())
-                    .map(serde_json::from_str::<serde_json::Value>)
-                    .collect::<Result<Vec<_>, _>>()
-                    .map_err(|error| error.to_string())?;
-                serde_json::to_string(&values).map_err(|error| error.to_string())
-            }
+            Self::Ndjson => json::ndjson_array(source)
+                .map(|(array, _)| array)
+                .map_err(|error| error.to_string()),
             Self::PipeDelimitedJson => {
                 serde_json::to_string(&source.split('|').collect::<Vec<_>>())
                     .map_err(|error| error.to_string())
@@ -2193,10 +2189,12 @@ impl ManifestRulePack {
                     || spec.source_field.is_some()
                     || spec.decoded_source_field.is_some()
                     || spec.source_max_length.is_some()
-                    || spec
-                        .rules
-                        .iter()
-                        .any(|rule| matches!(rule.assertion, Assertion::MaxBodyBytes { .. }))
+                    || spec.rules.iter().any(|rule| {
+                        matches!(
+                            rule.assertion,
+                            Assertion::MaxBodyBytes { .. } | Assertion::MaxJsonObjectBytes { .. }
+                        )
+                    })
                 {
                     return Err(ManifestError::Parse("http contracts use normalized request fields; decoding and raw body byte limits belong in body contracts".into()));
                 }
@@ -5288,6 +5286,16 @@ impl ManifestRulePack {
                     },
                 )
             }
+            Assertion::MaxJsonObjectBytes { max_bytes } => {
+                let Some(body) = &scope.body else { return };
+                let Some(object) = body.document.get(body.path) else {
+                    return;
+                };
+                if object.kind != JsonValueKind::Object || object.end - object.start <= *max_bytes {
+                    return;
+                }
+                (true, vec![scope.fallback()])
+            }
             Assertion::MaxBodyBytes { max_bytes } => {
                 let triggered = scope.body.is_some() && scope.raw_artifact_len > *max_bytes;
                 (
@@ -5948,7 +5956,12 @@ impl ManifestRulePack {
                 code: rule.code.clone(),
                 message: rule.message.clone(),
                 severity: rule.severity,
-                field: None,
+                field: match (&rule.assertion, &scope.body) {
+                    (Assertion::MaxJsonObjectBytes { .. }, Some(body)) if !body.path.is_empty() => {
+                        Some(format!("{}.{}", scope.code_segment, body.path))
+                    }
+                    _ => None,
+                },
                 fix_hint: rule.fix_hint.clone(),
                 source: self.source_for(compiled.source_level, compiled.doc.as_deref()),
                 targets,
@@ -6183,6 +6196,7 @@ fn assertion_params(assertion: &Assertion) -> Vec<&String> {
         Assertion::LastParam { param } => vec![param],
         Assertion::MaxQueryLength { .. }
         | Assertion::MaxBodyBytes { .. }
+        | Assertion::MaxJsonObjectBytes { .. }
         | Assertion::RequireHttps
         | Assertion::MaxUrlLength { .. } => Vec::new(),
         Assertion::ValueWith { when, param, .. } => vec![when, param],
@@ -6251,6 +6265,7 @@ fn assertion_params_mut(assertion: &mut Assertion) -> Vec<&mut String> {
         Assertion::LastParam { param } => vec![param],
         Assertion::MaxQueryLength { .. }
         | Assertion::MaxBodyBytes { .. }
+        | Assertion::MaxJsonObjectBytes { .. }
         | Assertion::RequireHttps
         | Assertion::MaxUrlLength { .. } => Vec::new(),
         Assertion::ValueWith { when, param, .. } => vec![when, param],

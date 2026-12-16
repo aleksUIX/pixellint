@@ -10688,6 +10688,10 @@ Context: `{}`.
 | --- | --- | --- | --- |
 | `(current scope)` | optional | `{"json_type":"array","min_items":1,"max_items":2000}` | [official_vendor](https://docs.mixpanel.com/reference/import-events) |
 
+| Rule | Assertion and condition | Severity | Authority |
+| --- | --- | --- | --- |
+| `vendor.mixpanel-import.body.request_size` | `{"kind":"max_body_bytes","max_bytes":10485760}` | error | [official_vendor](https://docs.mixpanel.com/reference/import-events) |
+
 ### JSON contract 2
 
 Context: `{"scope":"[]"}`.
@@ -10724,6 +10728,7 @@ Context: `{"scope":"[]"}`.
 | `vendor.mixpanel-import.body.event_time_overwritten` | `{"kind":"time_window","param":"properties.time","unit":"seconds_or_milliseconds","max_future_seconds":0}` | warning | [official_vendor](https://docs.mixpanel.com/reference/import-events) |
 | `vendor.mixpanel-import.body.event_time_before_1971` | `{"kind":"forbid_value_pattern","pattern":"^(?:-[0-9]+\|[0-9]{1,7}\|[12][0-9]{7}\|30[0-9]{6}\|31[0-4][0-9]{5}\|315[0-2][0-9]{4}\|3153[0-4][0-9]{3}\|31535[0-8][0-9]{2}\|315359[0-8][0-9]\|3153599[0-9])$","params":["properties.time"],"condition":{"kind":"json_type","param":"properties.time","json_type":"integer"}}` | error | [official_vendor](https://docs.mixpanel.com/reference/import-events) |
 | `vendor.mixpanel-import.body.event_name_truncated` | `{"kind":"forbid_value_pattern","pattern":"(?s)^.{256,}$","params":["event"],"condition":{"kind":"json_type","param":"event","json_type":"string"}}` | warning | [official_vendor](https://docs.mixpanel.com/reference/import-events) |
+| `vendor.mixpanel-import.body.event_size` | `{"kind":"max_json_object_bytes","max_bytes":1048575}` | warning | [official_vendor](https://docs.mixpanel.com/reference/import-events) |
 
 ### JSON contract 3
 
@@ -10801,6 +10806,10 @@ Context: `{}`.
 | --- | --- | --- | --- |
 | `(current scope)` | optional | `{"json_type":"array","min_items":1,"max_items":2000}` | [official_vendor](https://docs.mixpanel.com/reference/track-event) |
 
+| Rule | Assertion and condition | Severity | Authority |
+| --- | --- | --- | --- |
+| `vendor.mixpanel.body.request_size` | `{"kind":"max_body_bytes","max_bytes":10485760}` | warning | [official_vendor](https://docs.mixpanel.com/reference/track-event) |
+
 ### JSON contract 2
 
 Context: `{"scope":"[]"}`.
@@ -10831,6 +10840,7 @@ Context: `{"scope":"[]"}`.
 | --- | --- | --- | --- |
 | `vendor.mixpanel.body.hashed_plaintext_field` | `{"kind":"forbid_value_pattern","pattern":"^[A-Fa-f0-9]{64}$","params":["properties.ip"]}` | error | [official_vendor](https://docs.mixpanel.com/reference/track-event) |
 | `vendor.mixpanel.body.event_time_window` | `{"kind":"time_window","param":"properties.time","unit":"seconds_or_milliseconds","max_age_seconds":432000,"max_future_seconds":0}` | warning | [official_vendor](https://docs.mixpanel.com/reference/track-event) |
+| `vendor.mixpanel.body.event_size` | `{"kind":"max_json_object_bytes","max_bytes":1048575}` | warning | [official_vendor](https://docs.mixpanel.com/reference/track-event) |
 
 ### JSON contract 3
 
@@ -10839,6 +10849,10 @@ Context: `{"source_param":"data","encoding":"base64_json","condition":{"kind":"n
 | Field | Requirement | Implemented checks | Authority |
 | --- | --- | --- | --- |
 | `(current scope)` | optional | `{"json_type":["object","array"],"min_items":1,"max_items":2000}` | [official_vendor](https://docs.mixpanel.com/reference/track-event) |
+
+| Rule | Assertion and condition | Severity | Authority |
+| --- | --- | --- | --- |
+| `vendor.mixpanel.body.request_size` | `{"kind":"max_body_bytes","max_bytes":10485760}` | warning | [official_vendor](https://docs.mixpanel.com/reference/track-event) |
 
 ### JSON contract 4
 
@@ -10870,6 +10884,7 @@ Context: `{"scope":["[]",""],"source_param":"data","encoding":"base64_json","con
 | --- | --- | --- | --- |
 | `vendor.mixpanel.body.hashed_plaintext_field` | `{"kind":"forbid_value_pattern","pattern":"^[A-Fa-f0-9]{64}$","params":["properties.ip"]}` | error | [official_vendor](https://docs.mixpanel.com/reference/track-event) |
 | `vendor.mixpanel.body.event_time_window` | `{"kind":"time_window","param":"properties.time","unit":"seconds_or_milliseconds","max_age_seconds":432000,"max_future_seconds":0}` | warning | [official_vendor](https://docs.mixpanel.com/reference/track-event) |
+| `vendor.mixpanel.body.event_size` | `{"kind":"max_json_object_bytes","max_bytes":1048575}` | warning | [official_vendor](https://docs.mixpanel.com/reference/track-event) |
 
 ### JSON contract 5
 
@@ -10943,6 +10958,10 @@ Context: `{"source_param":"data","encoding":"json","condition":{"kind":"value_pa
 | --- | --- | --- | --- |
 | `(current scope)` | optional | `{"json_type":["object","array"],"min_items":1,"max_items":2000}` | [official_vendor](https://docs.mixpanel.com/reference/track-event) |
 
+| Rule | Assertion and condition | Severity | Authority |
+| --- | --- | --- | --- |
+| `vendor.mixpanel.body.request_size` | `{"kind":"max_body_bytes","max_bytes":10485760}` | warning | [official_vendor](https://docs.mixpanel.com/reference/track-event) |
+
 ### JSON contract 14
 
 Context: `{"scope":["[]",""],"source_param":"data","encoding":"json","condition":{"kind":"value_pattern","param":"data","pattern":"^\\s*[\\[{]"}}`.
@@ -10973,6 +10992,7 @@ Context: `{"scope":["[]",""],"source_param":"data","encoding":"json","condition"
 | --- | --- | --- | --- |
 | `vendor.mixpanel.body.hashed_plaintext_field` | `{"kind":"forbid_value_pattern","pattern":"^[A-Fa-f0-9]{64}$","params":["properties.ip"]}` | error | [official_vendor](https://docs.mixpanel.com/reference/track-event) |
 | `vendor.mixpanel.body.event_time_window` | `{"kind":"time_window","param":"properties.time","unit":"seconds_or_milliseconds","max_age_seconds":432000,"max_future_seconds":0}` | warning | [official_vendor](https://docs.mixpanel.com/reference/track-event) |
+| `vendor.mixpanel.body.event_size` | `{"kind":"max_json_object_bytes","max_bytes":1048575}` | warning | [official_vendor](https://docs.mixpanel.com/reference/track-event) |
 
 ### JSON contract 15
 
@@ -15547,6 +15567,7 @@ Context: `{"scope":"batch[]"}`.
 | `vendor.rudderstack.body.track_requires_an_event_name` | `{"kind":"required_when_value","when":"type","equals":["track"],"requires":["event"]}` | error | [official_vendor](https://www.rudderstack.com/docs/api/http-api/) |
 | `vendor.rudderstack.body.group_requires_group_id` | `{"kind":"required_when_value","when":"type","equals":["group"],"requires":["groupId"]}` | error | [official_vendor](https://www.rudderstack.com/docs/api/http-api/) |
 | `vendor.rudderstack.body.alias_requires_previous_id` | `{"kind":"required_when_value","when":"type","equals":["alias"],"requires":["previousId"]}` | error | [official_vendor](https://www.rudderstack.com/docs/api/http-api/) |
+| `vendor.rudderstack.body.event_size` | `{"kind":"max_json_object_bytes","max_bytes":32768}` | warning | [official_vendor](https://www.rudderstack.com/docs/api/http-api/) |
 
 ### JSON contract 2
 
@@ -15661,6 +15682,8 @@ Context: `{"scope":""}`.
 | `vendor.rudderstack.body.track_method_required_field` | `{"kind":"required_when_value","when":"type","equals":["track"],"requires":["event"]}` | error | [official_vendor](https://www.rudderstack.com/docs/api/http-api/) |
 | `vendor.rudderstack.body.group_method_required_field` | `{"kind":"required_when_value","when":"type","equals":["group"],"requires":["groupId"]}` | error | [official_vendor](https://www.rudderstack.com/docs/api/http-api/) |
 | `vendor.rudderstack.body.alias_method_required_field` | `{"kind":"required_when_value","when":"type","equals":["alias"],"requires":["previousId"]}` | error | [official_vendor](https://www.rudderstack.com/docs/api/http-api/) |
+| `vendor.rudderstack.body.call_size` | `{"kind":"max_body_bytes","max_bytes":32768,"condition":{"kind":"all","conditions":[{"kind":"json_type","param":"","json_type":"object"},{"kind":"not","condition":{"kind":"exists","param":"batch"}}]}}` | warning | [official_vendor](https://www.rudderstack.com/docs/api/http-api/) |
+| `vendor.rudderstack.body.batch_size` | `{"kind":"max_body_bytes","max_bytes":4194304,"condition":{"kind":"json_type","param":"batch","json_type":"array"}}` | warning | [official_vendor](https://www.rudderstack.com/docs/api/http-api/) |
 
 ### JSON contract 4
 
@@ -15732,6 +15755,8 @@ Context: `{}`.
 | Rule | Assertion and condition | Severity | Authority |
 | --- | --- | --- | --- |
 | `vendor.segment.body.write_key_placeholder` | `{"kind":"forbid_value_pattern","pattern":"^(?:YOUR_WRITE_KEY\|YOUR_WRITEKEY)$","params":["writeKey"]}` | warning | [heuristic](https://www.twilio.com/docs/segment/connections/find-writekey) |
+| `vendor.segment.body.call_size` | `{"kind":"max_body_bytes","max_bytes":32768,"condition":{"kind":"all","conditions":[{"kind":"json_type","param":"","json_type":"object"},{"kind":"not","condition":{"kind":"exists","param":"batch"}}]}}` | warning | [official_vendor](https://www.twilio.com/docs/segment/connections/sources/catalog/libraries/server/http-api) |
+| `vendor.segment.body.batch_size` | `{"kind":"max_body_bytes","max_bytes":512000,"condition":{"kind":"json_type","param":"batch","json_type":"array"}}` | warning | [official_vendor](https://www.twilio.com/docs/segment/connections/sources/catalog/libraries/server/http-api) |
 
 ### JSON contract 2
 
@@ -15749,6 +15774,7 @@ Context: `{"scope":"batch[]"}`.
 | `vendor.segment.body.track_requires_an_event_name` | `{"kind":"required_when_value","when":"type","equals":["track"],"requires":["event"]}` | error | [official_vendor](https://segment.com/docs/connections/spec/track/) |
 | `vendor.segment.body.group_requires_group_id` | `{"kind":"required_when_value","when":"type","equals":["group"],"requires":["groupId"]}` | error | [official_vendor](https://segment.com/docs/connections/sources/catalog/libraries/server/http-api/) |
 | `vendor.segment.body.alias_requires_previous_id` | `{"kind":"required_when_value","when":"type","equals":["alias"],"requires":["previousId"]}` | error | [official_vendor](https://segment.com/docs/connections/sources/catalog/libraries/server/http-api/) |
+| `vendor.segment.body.event_size` | `{"kind":"max_json_object_bytes","max_bytes":32768}` | warning | [official_vendor](https://www.twilio.com/docs/segment/connections/sources/catalog/libraries/server/http-api) |
 
 ### JSON contract 3
 

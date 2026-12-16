@@ -66,7 +66,17 @@
           "doc": "https://docs.mixpanel.com/reference/import-events"
         }
       ],
-      "rules": []
+      "rules": [
+        {
+          "code": "vendor.mixpanel-import.body.request_size",
+          "kind": "max_body_bytes",
+          "max_bytes": 10485760,
+          "severity": "error",
+          "message": "This Mixpanel request exceeds 10,485,760 bytes of uncompressed JSON.",
+          "fix_hint": "Split the events across smaller requests. Compression does not change the uncompressed size.",
+          "doc": "https://docs.mixpanel.com/reference/import-events"
+        }
+      ]
     },
     {
       "scope": "[]",
@@ -373,6 +383,15 @@
           "severity": "warning",
           "message": "Mixpanel truncates strings longer than 255 characters, including the event name.",
           "fix_hint": "Shorten the event name to 255 characters or fewer.",
+          "doc": "https://docs.mixpanel.com/reference/import-events"
+        },
+        {
+          "code": "vendor.mixpanel-import.body.event_size",
+          "kind": "max_json_object_bytes",
+          "max_bytes": 1048575,
+          "severity": "warning",
+          "message": "This Mixpanel event contains at least 1,048,576 uncompressed JSON bytes. Mixpanel requires each event to be smaller than 1 MB.",
+          "fix_hint": "Reduce the event properties. Splitting the batch alone will leave this event oversized.",
           "doc": "https://docs.mixpanel.com/reference/import-events"
         }
       ]

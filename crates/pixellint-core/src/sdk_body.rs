@@ -382,6 +382,17 @@ impl Profile {
                             }
                         }
                         let proven = match rule.contract["kind"].as_str() {
+                            Some("max_json_object_bytes") => {
+                                document.get(&path).is_none_or(|field| {
+                                    field.kind != JsonValueKind::Object
+                                        || rule.contract["max_bytes"].as_u64().is_some_and(|max| {
+                                            (field.end - field.start) as u64 <= max
+                                        })
+                                })
+                            }
+                            Some("max_body_bytes") => rule.contract["max_bytes"]
+                                .as_u64()
+                                .is_some_and(|max| json.len() as u64 <= max),
                             Some("forbid_value_pattern") => {
                                 rule.matcher.as_ref().is_some_and(|regex| {
                                     present.iter().all(|field| !regex.is_match(&field.text))

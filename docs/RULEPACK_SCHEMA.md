@@ -333,6 +333,7 @@ rule names must also appear in `params`.
 | `max_url_length` | `max_length` | the complete trimmed URL exceeds the Unicode character limit, including path, query and fragment; unresolved macros remain unknown |
 | `max_query_length` | `max_length` | the raw query text after `?` exceeds the limit, excluding any fragment |
 | `max_body_bytes` | `max_bytes` | the complete JSON request exceeds the UTF-8 byte limit, including whitespace |
+| `max_json_object_bytes` | `max_bytes` | the current body scope is a JSON object whose UTF-8 byte count exceeds the inclusive limit |
 | `less_equal` | `left`, `right`, optional `strict`, `unit` | the left exceeds the right; `strict` also rejects equality; `unit: datetime` compares normalized calendar timestamps and their full fractions |
 | `equal_values` | `left`, `right` | populated literal scalar values differ; missing, container and macro values are left to their field contracts |
 | `url_path_length` | `param`, `max_length` | submitted URL path exceeds the Unicode character bound, excluding origin, query and fragment; relative and custom scheme URLs are supported |
@@ -578,6 +579,19 @@ severity unless they explicitly opt into advisory syntax checks.
 Body contracts get their own name space and their own code segment, `body`
 rather than `param`, because an endpoint may accept the same field in the query
 string and in the payload under different rules.
+
+### Measuring individual events
+
+Use `max_json_object_bytes` in a body scope such as `batch[]` to check each
+event separately. The count includes both braces, internal whitespace and
+literal JSON escapes in the decoded document. It excludes surrounding array
+syntax, separators and whitespace outside the braces. Non-object values skip
+this assertion. Declare their expected type separately.
+
+For NDJSON, each nonempty line retains its original object bytes. Apply
+`max_body_bytes` once at the root to include line breaks and blank lines in
+the request limit. For Base64 JSON, both checks measure decoded JSON bytes.
+Normalized `http` contracts cannot use either assertion.
 
 ### Paths
 

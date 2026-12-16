@@ -19,6 +19,23 @@ use std::fmt;
 /// stack down with it.
 const MAX_DEPTH: usize = 64;
 
+/// Validate lines independently, retaining object whitespace and escapes for
+/// scoped byte checks. Only the array delimiters are synthetic.
+pub(crate) fn ndjson_array(source: &str) -> serde_json::Result<(String, serde_json::Value)> {
+    let mut array = String::from("[");
+    let mut values = Vec::new();
+    for line in source.lines().filter(|line| !line.trim().is_empty()) {
+        let value = serde_json::from_str(line)?;
+        if !values.is_empty() {
+            array.push(',');
+        }
+        array.push_str(line);
+        values.push(value);
+    }
+    array.push(']');
+    Ok((array, serde_json::Value::Array(values)))
+}
+
 /// What kind of JSON value sits at a path.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum JsonValueKind {

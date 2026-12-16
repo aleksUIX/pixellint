@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.60.0 - 2026-12-16
+
+- Warn when a Segment or RudderStack call, individual batch member or batch envelope exceeds its published size limit. These checks use conservative binary thresholds where the vendor gives only KB or MB.
+- Check Mixpanel Track and Import event sizes separately from the uncompressed request size. Import requests above 10,485,760 bytes produce an error. Track requests above that threshold and events of at least 1,048,576 bytes produce warnings.
+- Add `max_json_object_bytes` for scoped JSON checks. NDJSON decoding preserves whitespace and escapes inside each record.
+- Rust callers that match every `Assertion` variant must handle `Assertion::MaxJsonObjectBytes`.
+
 ## 0.59.20 - 2026-12-14
 
 - **`serde` 1.0.229 → 1.0.230**, **`serde_json` 1.0.154 → 1.0.157**: dependency updates.

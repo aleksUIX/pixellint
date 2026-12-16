@@ -390,6 +390,15 @@
           "message": "An `alias` call carries no `previousId`. RudderStack documents the previous unique identifier on alias.",
           "fix_hint": "Set `previousId` to the id being merged.",
           "doc": "https://www.rudderstack.com/docs/api/http-api/"
+        },
+        {
+          "code": "vendor.rudderstack.body.event_size",
+          "kind": "max_json_object_bytes",
+          "max_bytes": 32768,
+          "severity": "warning",
+          "message": "This batched RudderStack call exceeds 32,768 UTF-8 bytes. The 32 KB limit applies to each call independently.",
+          "fix_hint": "Reduce the properties or traits on this call. Moving the same call into a smaller batch will not reduce its size.",
+          "doc": "https://www.rudderstack.com/docs/api/http-api/"
         }
       ]
     },
@@ -1134,6 +1143,46 @@
           "requires": [
             "previousId"
           ]
+        },
+        {
+          "code": "vendor.rudderstack.body.call_size",
+          "kind": "max_body_bytes",
+          "max_bytes": 32768,
+          "severity": "warning",
+          "message": "This single RudderStack call exceeds 32,768 UTF-8 bytes. RudderStack lists a 32 KB limit per call.",
+          "fix_hint": "Reduce the properties or traits on this call. Moving the same call into a smaller batch will not reduce its size.",
+          "doc": "https://www.rudderstack.com/docs/api/http-api/",
+          "condition": {
+            "kind": "all",
+            "conditions": [
+              {
+                "kind": "json_type",
+                "param": "",
+                "json_type": "object"
+              },
+              {
+                "kind": "not",
+                "condition": {
+                  "kind": "exists",
+                  "param": "batch"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "code": "vendor.rudderstack.body.batch_size",
+          "kind": "max_body_bytes",
+          "max_bytes": 4194304,
+          "severity": "warning",
+          "message": "This RudderStack batch exceeds 4,194,304 UTF-8 bytes including the envelope. RudderStack lists a 4 MB batch limit.",
+          "fix_hint": "Split the batch into smaller requests and preserve the identity of each call.",
+          "doc": "https://www.rudderstack.com/docs/api/http-api/",
+          "condition": {
+            "kind": "json_type",
+            "param": "batch",
+            "json_type": "array"
+          }
         }
       ]
     },

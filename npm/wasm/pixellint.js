@@ -209,7 +209,7 @@ function __wbg_get_imports() {
             const ret = new Object();
             return ret;
         },
-        __wbg_now_b3b15204fab55c71: function() {
+        __wbg_now_8ccdb725506ebdbc: function() {
             const ret = Date.now();
             return ret;
         },

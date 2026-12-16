@@ -88,6 +88,46 @@
           "fix_hint": "Copy the source write key from Settings > API Keys. Offline validation cannot verify whether other keys are active.",
           "doc": "https://www.twilio.com/docs/segment/connections/find-writekey",
           "source_level": "heuristic"
+        },
+        {
+          "code": "vendor.segment.body.call_size",
+          "kind": "max_body_bytes",
+          "max_bytes": 32768,
+          "severity": "warning",
+          "message": "This single Segment call exceeds 32,768 UTF-8 bytes. Segment lists a 32 KB limit per call.",
+          "fix_hint": "Reduce the properties or traits on this call. Moving the same call into a smaller batch will not reduce its size.",
+          "doc": "https://www.twilio.com/docs/segment/connections/sources/catalog/libraries/server/http-api",
+          "condition": {
+            "kind": "all",
+            "conditions": [
+              {
+                "kind": "json_type",
+                "param": "",
+                "json_type": "object"
+              },
+              {
+                "kind": "not",
+                "condition": {
+                  "kind": "exists",
+                  "param": "batch"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "code": "vendor.segment.body.batch_size",
+          "kind": "max_body_bytes",
+          "max_bytes": 512000,
+          "severity": "warning",
+          "message": "This Segment batch exceeds 512,000 UTF-8 bytes including the envelope. Segment lists a 500 KB batch limit.",
+          "fix_hint": "Split the batch into smaller requests and preserve the identity of each call.",
+          "doc": "https://www.twilio.com/docs/segment/connections/sources/catalog/libraries/server/http-api",
+          "condition": {
+            "kind": "json_type",
+            "param": "batch",
+            "json_type": "array"
+          }
         }
       ]
     },
@@ -189,6 +229,15 @@
           "message": "An `alias` call carries no `previousId`. Segment documents the previous unique identifier as required.",
           "fix_hint": "Set `previousId` to the id being merged.",
           "doc": "https://segment.com/docs/connections/sources/catalog/libraries/server/http-api/"
+        },
+        {
+          "code": "vendor.segment.body.event_size",
+          "kind": "max_json_object_bytes",
+          "max_bytes": 32768,
+          "severity": "warning",
+          "message": "This batched Segment call exceeds 32,768 UTF-8 bytes. The 32 KB limit applies to each call independently.",
+          "fix_hint": "Reduce the properties or traits on this call. Moving the same call into a smaller batch will not reduce its size.",
+          "doc": "https://www.twilio.com/docs/segment/connections/sources/catalog/libraries/server/http-api"
         }
       ]
     },
