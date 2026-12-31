@@ -28,6 +28,76 @@
     "rows_with_changed_error_counts": 0,
     "rows_with_changed_warning_counts": 0
   },
+  "followup": {
+    "baseline_engine": "0.59.19",
+    "pack_additions": [
+      {
+        "id": "vendor/the-trade-desk-video",
+        "host": "enduser.adsrvr.org",
+        "route": "/enduser/video/",
+        "observed_selector_matches": 137,
+        "source": "https://gist.github.com/HenryCard/f4153639802807019acab76a70b21a32"
+      },
+      {
+        "id": "vendor/innovid-vast-error",
+        "host": "s.innovid.com",
+        "route": "/1x1.gif",
+        "observed_selector_matches": 22,
+        "source": "https://gist.github.com/twebburlyahoo/9de80917ff69fc670e62c807bc856813"
+      }
+    ],
+    "historical_replay": {
+      "scope": "The October 25 artifacts on the two changed hosts replayed against the published 0.59.19 npm package and candidate native and WASM builds.",
+      "rows": 202,
+      "new_pack_selection": 130,
+      "rows_with_changed_non_directory_findings": 0,
+      "native_wasm_parity": true
+    }
+  },
+  "callback_followup": {
+    "baseline_engine": "0.59.19",
+    "pack_additions": [
+      {
+        "id": "vendor/freewheel-vast-escaped-callback",
+        "host": "2356e.v.fwmrm.net",
+        "route": "/ad/l/1",
+        "observed_selector_matches": 92,
+        "diagnosis": "Both cn and et retain a literal amp; prefix in each extracted VAST URL. Normal XML text is unescaped before extraction. CDATA preserves literal ampersands.",
+        "source": "https://www.w3.org/TR/xml/#sec-cdata-sect"
+      },
+      {
+        "id": "vendor/doubleverify-vast-event",
+        "host": "vtrk.dv.tech",
+        "route": "/",
+        "observed_selector_matches": 79,
+        "diagnosis": "All 79 callbacks have ec=vast and a nonempty ea. The advisory checks the action on that exact profile.",
+        "source": "https://cdn.dv.tech/vpaid/1.3.1/vpaid-transformer-no-csw.js"
+      },
+      {
+        "id": "vendor/beeswax-vast-error",
+        "host": "us-east-1.event.prod.bidr.io",
+        "route": "/log/vasterror",
+        "observed_selector_matches": 1,
+        "source": "https://gist.github.com/Screencore/a44264142e50d7f1de02422cdc4fc409"
+      }
+    ],
+    "pack_updates": [
+      {
+        "id": "vendor/nativo-event-pixel",
+        "diagnosis": "The documented native response includes a nonempty ntv_ui with ntv_fl. The new advisory is guarded by ntv_fl. The existing 23 audited VAST artifacts omit ntv_fl.",
+        "source": "https://support.nativo.com/en/articles/11995686-ad-serving-response"
+      }
+    ],
+    "historical_replay": {
+      "scope": "October 25 artifacts on the four changed hosts, compared against the published 0.59.19 npm package.",
+      "rows": 187,
+      "new_pack_selection": 125,
+      "freewheel_rows_with_new_warnings": 92,
+      "freewheel_added_warnings": 184,
+      "rows_with_other_changed_non_directory_findings": 0,
+      "native_wasm_parity": true
+    }
+  },
   "directory_additions": [
     {
       "host": "staging.video.adv.aryel.io",

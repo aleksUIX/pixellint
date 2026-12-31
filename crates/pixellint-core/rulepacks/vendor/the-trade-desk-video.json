@@ -1,0 +1,87 @@
+{
+  "id": "vendor/the-trade-desk-video",
+  "display_name": "The Trade Desk VAST video callback",
+  "description": "Advisory validation of the event name, opaque identifiers and event-specific slots shown in published The Trade Desk VAST exports. The event name accepts additional callback events.",
+  "vendor": "thetradedesk",
+  "source_level": "ecosystem_reference",
+  "docs": "https://gist.github.com/HenryCard/f4153639802807019acab76a70b21a32",
+  "match": {
+    "hosts": [
+      "enduser.adsrvr.org"
+    ],
+    "paths": [
+      "/enduser/video/"
+    ],
+    "query_params_any": [
+      "ve",
+      "imp",
+      "crid"
+    ]
+  },
+  "params": [
+    {
+      "name": "ve",
+      "requirement": "recommended",
+      "format": {
+        "kind": "non_empty"
+      },
+      "severity": "warning",
+      "description": "The published VAST export supplies the video event name in ve.",
+      "fix_hint": "Keep the event name from the generated VAST callback."
+    },
+    {
+      "name": "imp",
+      "requirement": "recommended",
+      "format": {
+        "kind": "non_empty"
+      },
+      "severity": "warning",
+      "description": "The published VAST export supplies the impression identifier in imp.",
+      "fix_hint": "Restore imp from the generated VAST callback."
+    },
+    {
+      "name": "crid",
+      "requirement": "recommended",
+      "format": {
+        "kind": "non_empty"
+      },
+      "severity": "warning",
+      "description": "The published VAST export supplies the creative identifier in crid.",
+      "fix_hint": "Restore crid from the generated VAST callback."
+    },
+    {
+      "name": "ast",
+      "requirement": "recommended",
+      "allow_empty": true,
+      "condition": {
+        "kind": "value_in",
+        "param": "ve",
+        "values": [
+          "error",
+          "start"
+        ]
+      },
+      "severity": "warning",
+      "description": "The published error and start callbacks include the asset URI slot ast.",
+      "fix_hint": "Preserve the ast slot from the generated VAST callback."
+    },
+    {
+      "name": "vec",
+      "requirement": "recommended",
+      "format": {
+        "kind": "regex",
+        "pattern": "^(?:[0-9]{3}|\\[ERRORCODE\\])$"
+      },
+      "condition": {
+        "kind": "value_in",
+        "param": "ve",
+        "values": [
+          "error"
+        ]
+      },
+      "severity": "warning",
+      "description": "The published error callback uses the VAST error code macro in vec. A player substitutes a three-digit VAST error code.",
+      "fix_hint": "Keep [ERRORCODE] in the generated VAST tag or use the VAST error code reported by the player."
+    }
+  ]
+}

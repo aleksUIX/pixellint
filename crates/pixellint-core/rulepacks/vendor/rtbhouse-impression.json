@@ -1,0 +1,42 @@
+{
+  "id": "vendor/rtbhouse-impression",
+  "display_name": "RTB House impression token",
+  "vendor": "rtbhouse",
+  "source_level": "ecosystem_reference",
+  "docs": "https://whogetsmydata.com/website/emucr.com",
+  "description": "The observed Amsterdam impression URLs carry one opaque tk parameter. Check only tagged requests for empty or repeated tokens.",
+  "match": {
+    "hosts": [
+      "ams.creativecdn.com"
+    ],
+    "paths": [
+      "/ad/imp-tags"
+    ],
+    "query_params_any": [
+      "tk"
+    ]
+  },
+  "params": [
+    {
+      "name": "tk",
+      "requirement": "optional",
+      "format": {
+        "kind": "non_empty"
+      },
+      "severity": "warning",
+      "description": "The observed impression tag contains a populated tk value. Its contents are opaque.",
+      "fix_hint": "Compare the final URL with the generated tag. Preserve the original tk value."
+    }
+  ],
+  "rules": [
+    {
+      "code": "vendor.rtbhouse-impression.tk.repeated",
+      "kind": "max_occurrences",
+      "param": "tk",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference URLs carry one tk field. A repeated assignment is ambiguous.",
+      "fix_hint": "Compare each occurrence with the original tag before changing the URL."
+    }
+  ]
+}

@@ -95,7 +95,7 @@ declares a self-hosted endpoint. That opt-in requires a specific non-root
 | `query_params_none` | None of the exact decoded query keys may be submitted. |
 | `query_params_values` | Every declared `{ "name": "mode", "values": ["web"] }` marker must occur, and every occurrence must have an allowed literal decoded value. |
 | `json_paths` | Shapes that identify a JSON body as this pack's. Required when the pack declares a `body`, and rejected without one. |
-| `artifact_kinds` | Artifact kinds the pack applies to. Defaults to the URL-like kinds: `url`, `vast`, `postback`, `request`, `unknown`. |
+| `artifact_kinds` | Artifact kinds the pack applies to. Defaults to the URL-like kinds: `url`, `vast`, `postback`, `request`, `unknown`. Complete HTTP captures can select endpoint contracts that accept `request` or `url`. |
 
 Host and path are evaluated after macros are neutralized, so a templated URL
 still resolves to its endpoint. If any path field is present, at least one path

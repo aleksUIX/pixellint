@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add advisory checks for RTB House impression tokens, Google Ads PCS views and non-live interactions, The Trade Desk video events, DoubleVerify VAST actions, and Innovid and Beeswax VAST error callbacks.
+- Flag literal amp;cn and amp;et keys in extracted FreeWheel VAST trackers. Keep VAST-only packs out of HTTP captures.
+- Warn when a Nativo native event supplies ntv_fl without a populated ntv_ui.
+
 ## 0.60.0 - 2026-12-16
 
 - Warn when a Segment or RudderStack call, individual batch member or batch envelope exceeds its published size limit. These checks use conservative binary thresholds where the vendor gives only KB or MB.

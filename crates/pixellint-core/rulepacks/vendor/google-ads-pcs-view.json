@@ -1,0 +1,62 @@
+{
+  "id": "vendor/google-ads-pcs-view",
+  "display_name": "Google Ads PCS view callback",
+  "vendor": "google",
+  "source_level": "ecosystem_reference",
+  "docs": "https://urlscan.io/result/01a09c8b-9bc6-76dc-8346-2e3bc0099538/",
+  "description": "Observed pagead2 PCS views with uach_m or urlfix carry populated xai and sig fields. The check leaves sai and adurl open.",
+  "match": {
+    "hosts": [
+      "pagead2.googlesyndication.com"
+    ],
+    "paths": [
+      "/pcs/view"
+    ],
+    "query_params_any": [
+      "uach_m",
+      "urlfix"
+    ]
+  },
+  "params": [
+    {
+      "name": "xai",
+      "requirement": "recommended",
+      "format": {
+        "kind": "non_empty"
+      },
+      "severity": "warning",
+      "description": "The reference views include a nonempty opaque xai value.",
+      "fix_hint": "Compare the final URL with the generated tag. Preserve the original xai value."
+    },
+    {
+      "name": "sig",
+      "requirement": "recommended",
+      "format": {
+        "kind": "non_empty"
+      },
+      "severity": "warning",
+      "description": "The reference views include a nonempty sig value. The check only inspects field presence and multiplicity.",
+      "fix_hint": "Compare the final URL with the generated tag. Preserve the original sig value."
+    }
+  ],
+  "rules": [
+    {
+      "code": "vendor.google-ads-pcs-view.xai.repeated",
+      "kind": "max_occurrences",
+      "param": "xai",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference URLs carry one xai field. A repeated assignment is ambiguous.",
+      "fix_hint": "Compare each occurrence with the original tag before changing the URL."
+    },
+    {
+      "code": "vendor.google-ads-pcs-view.sig.repeated",
+      "kind": "max_occurrences",
+      "param": "sig",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference URLs carry one sig field. A repeated assignment is ambiguous.",
+      "fix_hint": "Compare each occurrence with the original tag before changing the URL."
+    }
+  ]
+}

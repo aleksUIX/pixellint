@@ -3041,6 +3041,11 @@ impl ValidatorPlugin for ManifestRulePack {
     }
 
     fn supports_http(&self, prepared: &PreparedArtifact<'_>) -> bool {
+        if !self.matches_artifact_kind(ArtifactKind::NetworkRequest)
+            && !self.matches_artifact_kind(ArtifactKind::Url)
+        {
+            return false;
+        }
         self.matches_parsed_url(
             prepared.url(),
             prepared.params(ParamStyle::Query),

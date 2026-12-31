@@ -1,0 +1,32 @@
+{
+  "id": "vendor/freewheel-vast-escaped-callback",
+  "vendor": "freewheel",
+  "display_name": "FreeWheel VAST callback escaping",
+  "description": "Warns when an escaped ampersand survives in a FreeWheel VAST callback and changes an event field's query key.",
+  "source_level": "ecosystem_reference",
+  "docs": "https://mssl.fwmrm.net/libs/adm/6.55.0/AdManager.js",
+  "match": {
+    "host_suffixes": ["v.fwmrm.net"],
+    "paths": ["/ad/l/1"],
+    "query_params_any": ["amp;cn", "amp;et"],
+    "artifact_kinds": ["vast"]
+  },
+  "params": [
+    {
+      "name": "amp;cn",
+      "requirement": "forbidden",
+      "severity": "warning",
+      "description": "A literal amp; prefix changes the FreeWheel event-name key from cn to amp;cn.",
+      "fix_hint": "Use an unescaped ampersand separator inside CDATA or escape it once as &amp; in XML text.",
+      "doc": "https://www.w3.org/TR/xml/#sec-cdata-sect"
+    },
+    {
+      "name": "amp;et",
+      "requirement": "forbidden",
+      "severity": "warning",
+      "description": "A literal amp; prefix changes the FreeWheel event-type key from et to amp;et.",
+      "fix_hint": "Use an unescaped ampersand separator inside CDATA or escape it once as &amp; in XML text.",
+      "doc": "https://www.w3.org/TR/xml/#sec-cdata-sect"
+    }
+  ]
+}

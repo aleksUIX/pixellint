@@ -343,6 +343,10 @@ pub const BUILTIN_VENDOR_MANIFESTS: &[(&str, &str)] = &[
         include_str!("../rulepacks/vendor/beeswax-conversion.json"),
     ),
     (
+        "vendor/beeswax-vast-error",
+        include_str!("../rulepacks/vendor/beeswax-vast-error.json"),
+    ),
+    (
         "vendor/branch",
         include_str!("../rulepacks/vendor/branch.json"),
     ),
@@ -410,6 +414,10 @@ pub const BUILTIN_VENDOR_MANIFESTS: &[(&str, &str)] = &[
     (
         "vendor/doubleverify-event",
         include_str!("../rulepacks/vendor/doubleverify-event.json"),
+    ),
+    (
+        "vendor/doubleverify-vast-event",
+        include_str!("../rulepacks/vendor/doubleverify-vast-event.json"),
     ),
     (
         "vendor/drift",
@@ -750,6 +758,10 @@ pub const BUILTIN_VENDOR_MANIFESTS: &[(&str, &str)] = &[
         include_str!("../rulepacks/vendor/the-trade-desk.json"),
     ),
     (
+        "vendor/the-trade-desk-video",
+        include_str!("../rulepacks/vendor/the-trade-desk-video.json"),
+    ),
+    (
         "vendor/tiktok",
         include_str!("../rulepacks/vendor/tiktok.json"),
     ),
@@ -835,6 +847,18 @@ pub const BUILTIN_VENDOR_MANIFESTS: &[(&str, &str)] = &[
         include_str!("../rulepacks/vendor/the-trade-desk-realtime-id.json"),
     ),
     (
+        "vendor/rtbhouse-impression",
+        include_str!("../rulepacks/vendor/rtbhouse-impression.json"),
+    ),
+    (
+        "vendor/google-ads-pcs-view",
+        include_str!("../rulepacks/vendor/google-ads-pcs-view.json"),
+    ),
+    (
+        "vendor/google-ads-interaction",
+        include_str!("../rulepacks/vendor/google-ads-interaction.json"),
+    ),
+    (
         "vendor/google-ima-interaction",
         include_str!("../rulepacks/vendor/google-ima-interaction.json"),
     ),
@@ -899,6 +923,10 @@ pub const BUILTIN_VENDOR_MANIFESTS: &[(&str, &str)] = &[
         include_str!("../rulepacks/vendor/innovid-video-progress.json"),
     ),
     (
+        "vendor/innovid-vast-error",
+        include_str!("../rulepacks/vendor/innovid-vast-error.json"),
+    ),
+    (
         "vendor/cloudflare-rum",
         include_str!("../rulepacks/vendor/cloudflare-rum.json"),
     ),
@@ -921,6 +949,10 @@ pub const BUILTIN_VENDOR_MANIFESTS: &[(&str, &str)] = &[
     (
         "vendor/freewheel-callback",
         include_str!("../rulepacks/vendor/freewheel-callback.json"),
+    ),
+    (
+        "vendor/freewheel-vast-escaped-callback",
+        include_str!("../rulepacks/vendor/freewheel-vast-escaped-callback.json"),
     ),
     (
         "vendor/adctv-tracker",

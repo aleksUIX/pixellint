@@ -80,7 +80,7 @@ assert.ok(invalidMethod.reports.flatMap(report => report.violations).some(findin
 const malformedCapture = validate(JSON.stringify({ url: captured.url, method: "POST" }), { kind: "request" });
 assert.deepEqual(malformedCapture.reports.flatMap(report => report.violations.map(finding => finding.code)), ["core.request.invalid_envelope"]);
 
-assert.equal(rulepacks().filter((pack) => pack.id.startsWith("vendor/")).length, 239, "every shipped vendor pack should be listed");
+assert.equal(rulepacks().filter((pack) => pack.id.startsWith("vendor/")).length, 247, "every shipped vendor pack should be listed");
 assert.ok(vendors().length >= 80, "the vendor directory should be present");
 assert.equal(vendorForHost("pixel.mathtag.com")?.vendor, "mediamath");
 assert.equal(vendorForHost("nobody.example"), null);
@@ -103,7 +103,15 @@ for (const entry of [{ validate, validateMany, vendorForHost }, cjs]) {
   // SDK aliases, initialization and fallback retain separate transport contracts.
   for (const [artifact, pack, code] of [
     ["https://s.innovid.com/1x1.gif?action=vpoint&event_id=percent&event_value=101", "vendor/innovid-video-progress", "vendor.innovid-video-progress.param.event_value.invalid"],
+    ["https://ams.creativecdn.com/ad/imp-tags?tk=", "vendor/rtbhouse-impression", "vendor.rtbhouse-impression.param.tk.empty"],
+    ["https://pagead2.googlesyndication.com/pcs/view?xai=one&urlfix=1", "vendor/google-ads-pcs-view", "vendor.google-ads-pcs-view.param.sig.missing"],
+    ["https://googleads.g.doubleclick.net/pagead/interaction/?ai=one&sigh=two", "vendor/google-ads-interaction", "vendor.google-ads-interaction.param.label.missing"],
+    ["https://s.innovid.com/1x1.gif?action=error&event_id=vast_error&event_value=failed", "vendor/innovid-vast-error", "vendor.innovid-vast-error.param.event_value.invalid"],
+    ["https://enduser.adsrvr.org/enduser/video/?ve=error&imp=sample&crid=sample&ast=&vec=failed", "vendor/the-trade-desk-video", "vendor.the-trade-desk-video.param.vec.invalid"],
     ["https://jadserve.postrelease.com/trk.gif?ntv_at=sample-event&ntv_a=", "vendor/nativo-event-pixel", "vendor.nativo-event-pixel.param.ntv_a.empty"],
+    ["https://jadserve.postrelease.com/trk.gif?ntv_at=46&ntv_a=sample-ad&ntv_ht=sample-token&ntv_fl=sample-native-data&ord=123", "vendor/nativo-event-pixel", "vendor.nativo-event-pixel.native_template_incomplete"],
+    ["https://us-east-1.event.prod.bidr.io/log/vasterror?error_event=sample-token&error_code=failed", "vendor/beeswax-vast-error", "vendor.beeswax-vast-error.param.error_code.invalid"],
+    ["https://vtrk.dv.tech/?ec=vast&ea=", "vendor/doubleverify-vast-event", "vendor.doubleverify-vast-event.param.ea.empty"],
     ["https://prreqcroab.icu/pixel;a=p-synthetic;r=-1", "vendor/quantcast", "vendor.quantcast.param.r.invalid"],
     ["https://trc.taboola.com/1234567/log/3/unip?en=Custom&tim=clock", "vendor/taboola-unip", "vendor.taboola-unip.param.tim.invalid"],
     ["https://insight.adsrvr.org/track/cei?merchant_id=synthetic&ref=https%3A%2F%2Fexample.test&upv=3.0.0&cookie_sync=2", "vendor/the-trade-desk", "vendor.the-trade-desk.param.cookie_sync.invalid"],
@@ -122,6 +130,7 @@ for (const entry of [{ validate, validateMany, vendorForHost }, cjs]) {
     ["https://track.adctv.com/", "vendor/adctv-tracker", "vendor.adctv-tracker.param.event.missing"],
     ["https://00px.net/pixel/token/e.gif?t=INSERIR+CACHEBUSTER", "vendor/adxspace-pixel", "vendor.adxspace-pixel.cachebuster.installation_stub"],
     ["https://unified.adsafeprotected.com/vevent/start/1111111/66666666?xsId=[TIMESTAMP]", "vendor/ias-video-pixel", "vendor.ias-video-pixel.xsid.unstable_macro"],
+    ["https://2356e.v.fwmrm.net/ad/l/1?t=sample&amp;cn=start&amp;et=video", "vendor/freewheel-vast-escaped-callback", "vendor.freewheel-vast-escaped-callback.param.amp;cn.forbidden"],
   ]) {
     const report = entry.validate(artifact, { kind: "vast", state: "template" }).reports.find(report => report.plugin_id === pack);
     assert.ok(report?.violations.some(finding => finding.code === code && finding.severity === "warning"));

@@ -40,6 +40,14 @@
       "fix_hint": "Restore the original ntv_ht value from the Nativo event pixel."
     },
     {
+      "name": "ntv_ui",
+      "requirement": "optional",
+      "severity": "warning",
+      "condition": {"kind": "exists", "param": "ntv_fl"},
+      "description": "The published native response carries a generated ntv_ui value alongside ntv_fl.",
+      "fix_hint": "Restore the original ntv_ui value from the Nativo native response."
+    },
+    {
       "name": "ord",
       "requirement": "optional",
       "allow_empty": true,
@@ -51,9 +59,9 @@
       "code": "vendor.nativo-event-pixel.native_template_incomplete",
       "kind": "required_with",
       "when": "ntv_fl",
-      "requires": ["ntv_at", "ntv_a", "ntv_ht", "ord"],
+      "requires": ["ntv_at", "ntv_a", "ntv_ht", "ntv_ui", "ord"],
       "severity": "warning",
-      "message": "The published native event pixel includes ntv_at, ntv_a, ntv_ht and ord alongside ntv_fl.",
+      "message": "The published native event pixel includes ntv_at, ntv_a, ntv_ht, ntv_ui and ord alongside ntv_fl.",
       "fix_hint": "Compare the URL with the original Nativo ad-serving response."
     }
   ]

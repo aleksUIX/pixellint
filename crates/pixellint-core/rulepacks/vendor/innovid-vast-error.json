@@ -1,0 +1,31 @@
+{
+  "id": "vendor/innovid-vast-error",
+  "display_name": "Innovid VAST error pixel",
+  "description": "Advisory checks for the error-code slot on the Innovid VAST error tracker. A supplied code uses three digits. The player expands the VAST ERRORCODE macro when it fires the tracker.",
+  "vendor": "innovid",
+  "source_level": "ecosystem_reference",
+  "docs": "https://gist.github.com/twebburlyahoo/9de80917ff69fc670e62c807bc856813",
+  "match": {
+    "hosts": ["s.innovid.com"],
+    "paths": ["/1x1.gif"],
+    "query_params_values": [
+      {"name": "action", "values": ["error"]},
+      {"name": "event_id", "values": ["vast_error"]}
+    ]
+  },
+  "params": [
+    {
+      "name": "event_value",
+      "requirement": "recommended",
+      "severity": "warning",
+      "format": {
+        "kind": "integer",
+        "min_digits": 3,
+        "max_digits": 3
+      },
+      "description": "The published VAST export places ERRORCODE in event_value. Expanded values use the three-digit VAST error-code format, with room for future codes.",
+      "fix_hint": "Use the original ERRORCODE macro in the tag and let the player expand it when firing the error tracker.",
+      "doc": "https://github.com/InteractiveAdvertisingBureau/VAST4.x/blob/main/4.3.md#2362-media-player-details"
+    }
+  ]
+}

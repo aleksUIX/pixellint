@@ -1,0 +1,81 @@
+{
+  "id": "vendor/google-ads-interaction",
+  "display_name": "Google Ads interaction callback",
+  "vendor": "google",
+  "source_level": "ecosystem_reference",
+  "docs": "https://data.tweasel.org/data/requests?_next=174678%2Cinformed-consent%2C174678&_sort=id&dataset=informed-consent&scheme=https",
+  "description": "Observed Google Ads interaction callbacks include ai, sigh and label. Only the exact interaction path with ai or sigh selects these advisories.",
+  "match": {
+    "hosts": [
+      "googleads.g.doubleclick.net"
+    ],
+    "paths": [
+      "/pagead/interaction/"
+    ],
+    "query_params_any": [
+      "ai",
+      "sigh"
+    ]
+  },
+  "params": [
+    {
+      "name": "ai",
+      "requirement": "recommended",
+      "format": {
+        "kind": "non_empty"
+      },
+      "severity": "warning",
+      "description": "The public request samples preserve a populated ai parameter.",
+      "fix_hint": "Compare the final URL with the generated tag. Preserve the original ai value."
+    },
+    {
+      "name": "sigh",
+      "requirement": "recommended",
+      "format": {
+        "kind": "non_empty"
+      },
+      "severity": "warning",
+      "description": "The public request samples contain a populated sigh parameter.",
+      "fix_hint": "Compare the final URL with the generated tag. Preserve the original sigh value."
+    },
+    {
+      "name": "label",
+      "requirement": "recommended",
+      "format": {
+        "kind": "non_empty"
+      },
+      "severity": "warning",
+      "description": "The samples carry a nonempty label. Additional event names are allowed.",
+      "fix_hint": "Compare the final URL with the generated tag. Preserve the original label value."
+    }
+  ],
+  "rules": [
+    {
+      "code": "vendor.google-ads-interaction.ai.repeated",
+      "kind": "max_occurrences",
+      "param": "ai",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference URLs carry one ai field. A repeated assignment is ambiguous.",
+      "fix_hint": "Compare each occurrence with the original tag before changing the URL."
+    },
+    {
+      "code": "vendor.google-ads-interaction.sigh.repeated",
+      "kind": "max_occurrences",
+      "param": "sigh",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference URLs carry one sigh field. A repeated assignment is ambiguous.",
+      "fix_hint": "Compare each occurrence with the original tag before changing the URL."
+    },
+    {
+      "code": "vendor.google-ads-interaction.label.repeated",
+      "kind": "max_occurrences",
+      "param": "label",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference URLs carry one label field. A repeated assignment is ambiguous.",
+      "fix_hint": "Compare each occurrence with the original tag before changing the URL."
+    }
+  ]
+}
