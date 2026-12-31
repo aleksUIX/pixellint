@@ -116,7 +116,7 @@ VENDORS = {
     # Exact measurement roots in Roku's current approved-partner table.
     "placed": ("Placed", "measurement", ["p.placed.com"], None),
     "samba-tv": ("Samba TV", "measurement", ["pixel.mtrcs.samba.tv"], None),
-    "edo": ("EDO", "measurement", ["lighthouse.edoinc.com"], None),
+    "edo": ("EDO", "measurement", ["lighthouse.edoinc.com"], "vendor/edo-tugboat"),
 
     # Verification and measurement
     "doubleverify": ("DoubleVerify", "verification", ["cdn.doubleverify.com", "tps.doubleverify.com", "tpsc-video.doubleverify.com", "rtb0.doubleverify.com"], "vendor/doubleverify"),

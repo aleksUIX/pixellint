@@ -116,7 +116,7 @@ before an ad server populates them.
 
 ## The vendor inventory records implemented contracts.
 
-This generated inventory covers 247 vendor manifests and the [observed VAST heuristic pack](OBSERVED_VAST.md). It does not certify complete vendor specification coverage. The per-pack source review and remaining requirements are recorded in [RULEPACK_DEPTH_AUDIT.json](RULEPACK_DEPTH_AUDIT.json).
+This generated inventory covers 254 vendor manifests and the [observed VAST heuristic pack](OBSERVED_VAST.md). It does not certify complete vendor specification coverage. The per-pack source review and remaining requirements are recorded in [RULEPACK_DEPTH_AUDIT.json](RULEPACK_DEPTH_AUDIT.json).
 
 Regenerate with `python3 tools/update-rulepack-reference.py`. Use `--check` to detect stale inventory.
 
@@ -4488,17 +4488,31 @@ Matcher: `{"host_suffixes":["doubleclick.net"],"path_patterns":["^/(?:ddm/)?trac
 
 ## `vendor/cm360-vast-event`
 
-CM360-exported VAST event pixels on googlesyndication.com /ddm/activity, whose event payload rides as dc_oe. Floodlight src;type;cat;ord tags and GAM pagead hops are different packs.
+Check the CM360 event payload, optional decimal fields and error macro on the exact /ddm/activity route. The separate /ddm/activity_ext format remains outside this pack.
 
 Manifest: [source](../crates/pixellint-core/rulepacks/vendor/cm360-vast-event.json).
 
-Matcher: `{"host_suffixes":["googlesyndication.com"],"path_contains":["/ddm/activity"]}`.
+Matcher: `{"host_suffixes":["googlesyndication.com"],"path_patterns":["/ddm/activity(?:/.*\|;.*)?"]}`.
 
 ### URL parameters
 
 | Field | Requirement | Implemented checks | Authority |
 | --- | --- | --- | --- |
 | `dc_oe` | required | `{"format":{"kind":"non_empty"}}` | [ecosystem_reference](https://support.google.com/campaignmanager/answer/2826636) |
+| `met` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://gist.github.com/MuhammadAhsanullahII/b41116709880aeb7b39e59815cb68ff0) |
+| `ecn1` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://gist.github.com/MuhammadAhsanullahII/b41116709880aeb7b39e59815cb68ff0) |
+| `etm1` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://gist.github.com/MuhammadAhsanullahII/b41116709880aeb7b39e59815cb68ff0) |
+| `eid1` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://gist.github.com/MuhammadAhsanullahII/b41116709880aeb7b39e59815cb68ff0) |
+| `errorcode` | optional | `{"severity":"warning","format":{"kind":"vast_error_code"},"condition":{"kind":"all_values_in","params":["eid1"],"values":["200015"]}}` | [ecosystem_reference](https://gist.github.com/MuhammadAhsanullahII/b41116709880aeb7b39e59815cb68ff0) |
+
+| Rule | Assertion and condition | Severity | Authority |
+| --- | --- | --- | --- |
+| `vendor.cm360-vast-event.dc_oe.repeated` | `{"kind":"max_occurrences","param":"dc_oe","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/MuhammadAhsanullahII/b41116709880aeb7b39e59815cb68ff0) |
+| `vendor.cm360-vast-event.met.repeated` | `{"kind":"max_occurrences","param":"met","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/MuhammadAhsanullahII/b41116709880aeb7b39e59815cb68ff0) |
+| `vendor.cm360-vast-event.ecn1.repeated` | `{"kind":"max_occurrences","param":"ecn1","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/MuhammadAhsanullahII/b41116709880aeb7b39e59815cb68ff0) |
+| `vendor.cm360-vast-event.etm1.repeated` | `{"kind":"max_occurrences","param":"etm1","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/MuhammadAhsanullahII/b41116709880aeb7b39e59815cb68ff0) |
+| `vendor.cm360-vast-event.eid1.repeated` | `{"kind":"max_occurrences","param":"eid1","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/MuhammadAhsanullahII/b41116709880aeb7b39e59815cb68ff0) |
+| `vendor.cm360-vast-event.errorcode.repeated` | `{"kind":"max_occurrences","param":"errorcode","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/MuhammadAhsanullahII/b41116709880aeb7b39e59815cb68ff0) |
 
 ## `vendor/comscore-modern`
 
@@ -4876,6 +4890,30 @@ Matcher: `{"hosts":["tag.researchnow.com"],"paths":["/t/beacon"]}`.
 | `gdpr_consent` | optional | `{"allow_empty":true}` | [official_template](https://art19.zendesk.com/hc/en-us/articles/12202690055309-Setting-Up-3rd-Party-Measurement-Dynata) |
 | `us_privacy` | optional | `{"allow_empty":true}` | [official_template](https://help.prx.org/hc/en-us/articles/7653096583451-Third-Party-Ad-Tracking) |
 
+## `vendor/edo-tugboat`
+
+Check blank or repeated identifiers on the observed Tugboat image URL. The version and identifiers have no prescribed syntax.
+
+Manifest: [source](../crates/pixellint-core/rulepacks/vendor/edo-tugboat.json).
+
+Matcher: `{"hosts":["lighthouse.edoinc.com"],"paths":["/tugboat.gif"],"query_params_any":["creative_id","placement_id"]}`.
+
+### URL parameters
+
+| Field | Requirement | Implemented checks | Authority |
+| --- | --- | --- | --- |
+| `id` | optional | `{"severity":"warning","format":{"kind":"non_empty"}}` | [ecosystem_reference](https://whogetsmydata.com/website/advisorhub.com) |
+| `v` | optional | `{"severity":"warning","format":{"kind":"non_empty"}}` | [ecosystem_reference](https://whogetsmydata.com/website/advisorhub.com) |
+| `creative_id` | optional | `{"severity":"warning","format":{"kind":"non_empty"}}` | [ecosystem_reference](https://whogetsmydata.com/website/advisorhub.com) |
+| `placement_id` | optional | `{"severity":"warning","format":{"kind":"non_empty"}}` | [ecosystem_reference](https://whogetsmydata.com/website/advisorhub.com) |
+
+| Rule | Assertion and condition | Severity | Authority |
+| --- | --- | --- | --- |
+| `vendor.edo-tugboat.id.repeated` | `{"kind":"max_occurrences","param":"id","max_occurrences":1}` | warning | [ecosystem_reference](https://whogetsmydata.com/website/advisorhub.com) |
+| `vendor.edo-tugboat.v.repeated` | `{"kind":"max_occurrences","param":"v","max_occurrences":1}` | warning | [ecosystem_reference](https://whogetsmydata.com/website/advisorhub.com) |
+| `vendor.edo-tugboat.creative_id.repeated` | `{"kind":"max_occurrences","param":"creative_id","max_occurrences":1}` | warning | [ecosystem_reference](https://whogetsmydata.com/website/advisorhub.com) |
+| `vendor.edo-tugboat.placement_id.repeated` | `{"kind":"max_occurrences","param":"placement_id","max_occurrences":1}` | warning | [ecosystem_reference](https://whogetsmydata.com/website/advisorhub.com) |
+
 ## `vendor/exoclick-vast`
 
 Warning-level action, zone and progress completeness advice for documented vregister templates on the current default syndication host. Opaque data/d/dg carriers, click.php, cimp.php, identifier formats and receiver-wide requirements remain uncontracted.
@@ -4913,6 +4951,66 @@ Matcher: `{"hosts":["beacons.extremereach.io"],"paths":["/cp-imp"]}`.
 | `cid` | recommended | `{"allow_empty":true,"severity":"warning"}` | [official_template](https://art19.zendesk.com/hc/en-us/articles/360056140072-Setting-Up-3rd-Party-Measurement-Extreme-Reach) |
 | `creative_id` | recommended | `{"allow_empty":true,"severity":"warning"}` | [official_template](https://art19.zendesk.com/hc/en-us/articles/360056140072-Setting-Up-3rd-Party-Measurement-Extreme-Reach) |
 | `line_item` | recommended | `{"allow_empty":true,"severity":"warning"}` | [official_template](https://art19.zendesk.com/hc/en-us/articles/360056140072-Setting-Up-3rd-Party-Measurement-Extreme-Reach) |
+
+## `vendor/extreme-reach-duration`
+
+Check generated video identifiers and the fractional playback position in percent.
+
+Manifest: [source](../crates/pixellint-core/rulepacks/vendor/extreme-reach-duration.json).
+
+Matcher: `{"hosts":["beacons.extremereach.io"],"paths":["/duration"],"query_params_any":["session_id"]}`.
+
+### URL parameters
+
+| Field | Requirement | Implemented checks | Authority |
+| --- | --- | --- | --- |
+| `cid` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/e82467d1f132e4894252c8edade5db7f) |
+| `creative_id` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/e82467d1f132e4894252c8edade5db7f) |
+| `line_item` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/e82467d1f132e4894252c8edade5db7f) |
+| `companion_id` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/e82467d1f132e4894252c8edade5db7f) |
+| `er_ts` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/e82467d1f132e4894252c8edade5db7f) |
+| `session_id` | optional | `{"severity":"warning","format":{"kind":"non_empty"}}` | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/e82467d1f132e4894252c8edade5db7f) |
+| `percent` | recommended | `{"severity":"warning","format":{"kind":"numeric_ranges","ranges":[{"minimum":0,"maximum":1}]}}` | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/e82467d1f132e4894252c8edade5db7f) |
+
+| Rule | Assertion and condition | Severity | Authority |
+| --- | --- | --- | --- |
+| `vendor.extreme-reach-duration.session_id.repeated` | `{"kind":"max_occurrences","param":"session_id","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/e82467d1f132e4894252c8edade5db7f) |
+| `vendor.extreme-reach-duration.cid.repeated` | `{"kind":"max_occurrences","param":"cid","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/e82467d1f132e4894252c8edade5db7f) |
+| `vendor.extreme-reach-duration.creative_id.repeated` | `{"kind":"max_occurrences","param":"creative_id","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/e82467d1f132e4894252c8edade5db7f) |
+| `vendor.extreme-reach-duration.line_item.repeated` | `{"kind":"max_occurrences","param":"line_item","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/e82467d1f132e4894252c8edade5db7f) |
+| `vendor.extreme-reach-duration.companion_id.repeated` | `{"kind":"max_occurrences","param":"companion_id","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/e82467d1f132e4894252c8edade5db7f) |
+| `vendor.extreme-reach-duration.er_ts.repeated` | `{"kind":"max_occurrences","param":"er_ts","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/e82467d1f132e4894252c8edade5db7f) |
+| `vendor.extreme-reach-duration.percent.repeated` | `{"kind":"max_occurrences","param":"percent","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/e82467d1f132e4894252c8edade5db7f) |
+
+## `vendor/extreme-reach-error`
+
+Check generated video identifiers and the VAST error slot in subid2.
+
+Manifest: [source](../crates/pixellint-core/rulepacks/vendor/extreme-reach-error.json).
+
+Matcher: `{"hosts":["beacons.extremereach.io"],"paths":["/error"],"query_params_any":["session_id"]}`.
+
+### URL parameters
+
+| Field | Requirement | Implemented checks | Authority |
+| --- | --- | --- | --- |
+| `cid` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/e82467d1f132e4894252c8edade5db7f) |
+| `creative_id` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/e82467d1f132e4894252c8edade5db7f) |
+| `line_item` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/e82467d1f132e4894252c8edade5db7f) |
+| `companion_id` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/e82467d1f132e4894252c8edade5db7f) |
+| `er_ts` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/e82467d1f132e4894252c8edade5db7f) |
+| `session_id` | optional | `{"severity":"warning","format":{"kind":"non_empty"}}` | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/e82467d1f132e4894252c8edade5db7f) |
+| `subid2` | recommended | `{"severity":"warning","format":{"kind":"vast_error_code"}}` | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/e82467d1f132e4894252c8edade5db7f) |
+
+| Rule | Assertion and condition | Severity | Authority |
+| --- | --- | --- | --- |
+| `vendor.extreme-reach-error.session_id.repeated` | `{"kind":"max_occurrences","param":"session_id","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/e82467d1f132e4894252c8edade5db7f) |
+| `vendor.extreme-reach-error.cid.repeated` | `{"kind":"max_occurrences","param":"cid","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/e82467d1f132e4894252c8edade5db7f) |
+| `vendor.extreme-reach-error.creative_id.repeated` | `{"kind":"max_occurrences","param":"creative_id","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/e82467d1f132e4894252c8edade5db7f) |
+| `vendor.extreme-reach-error.line_item.repeated` | `{"kind":"max_occurrences","param":"line_item","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/e82467d1f132e4894252c8edade5db7f) |
+| `vendor.extreme-reach-error.companion_id.repeated` | `{"kind":"max_occurrences","param":"companion_id","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/e82467d1f132e4894252c8edade5db7f) |
+| `vendor.extreme-reach-error.er_ts.repeated` | `{"kind":"max_occurrences","param":"er_ts","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/e82467d1f132e4894252c8edade5db7f) |
+| `vendor.extreme-reach-error.subid2.repeated` | `{"kind":"max_occurrences","param":"subid2","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/e82467d1f132e4894252c8edade5db7f) |
 
 ## `vendor/flashtalking-ftrack`
 
@@ -6343,10 +6441,20 @@ Matcher: `{"hosts":["googleads4.g.doubleclick.net"],"paths":["/pcs/view"]}`.
 | `xai` | recommended | `{"format":{"kind":"non_empty"},"severity":"warning"}` | [official_template](https://support.google.com/campaignmanager/answer/9858133?hl=en) |
 | `sai` | recommended | `{"format":{"kind":"non_empty"},"severity":"warning"}` | [official_template](https://support.google.com/campaignmanager/answer/9858133?hl=en) |
 | `sig` | recommended | `{"format":{"kind":"non_empty"},"severity":"warning"}` | [official_template](https://support.google.com/campaignmanager/answer/9858133?hl=en) |
+| `urlfix` | optional | `{"severity":"warning","format":{"kind":"non_empty"}}` | [ecosystem_reference](https://gist.github.com/shanthi2016/c64b781d05f1d657367d8f2b6ba6be19) |
+| `uach_m` | optional | `{"severity":"warning","allow_empty":true}` | [ecosystem_reference](https://gist.github.com/shanthi2016/c64b781d05f1d657367d8f2b6ba6be19) |
+
+| Rule | Assertion and condition | Severity | Authority |
+| --- | --- | --- | --- |
+| `vendor.google-cm360-pcs-view.xai.repeated` | `{"kind":"max_occurrences","param":"xai","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/shanthi2016/c64b781d05f1d657367d8f2b6ba6be19) |
+| `vendor.google-cm360-pcs-view.sai.repeated` | `{"kind":"max_occurrences","param":"sai","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/shanthi2016/c64b781d05f1d657367d8f2b6ba6be19) |
+| `vendor.google-cm360-pcs-view.sig.repeated` | `{"kind":"max_occurrences","param":"sig","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/shanthi2016/c64b781d05f1d657367d8f2b6ba6be19) |
+| `vendor.google-cm360-pcs-view.urlfix.repeated` | `{"kind":"max_occurrences","param":"urlfix","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/shanthi2016/c64b781d05f1d657367d8f2b6ba6be19) |
+| `vendor.google-cm360-pcs-view.uach_m.repeated` | `{"kind":"max_occurrences","param":"uach_m","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/shanthi2016/c64b781d05f1d657367d8f2b6ba6be19) |
 
 ## `vendor/google-ima-interaction`
 
-Interaction URLs returned by the official Google IMA single-inline sample ad unit through its standard and live ad producers. Missing generated ai, sigh or event label is a template completeness advisory. Opaque signatures, additional server variants and session correctness are outside these locally observable checks.
+Check generated ai, sigh and label values on standard and live IMA interaction URLs. Flag duplicate event and ad_mt assignments without limiting event names.
 
 Manifest: [source](../crates/pixellint-core/rulepacks/vendor/google-ima-interaction.json).
 
@@ -6360,6 +6468,13 @@ Matcher: `{"hosts":["pubads.g.doubleclick.net"],"paths":["/pagead/interaction","
 | `sigh` | recommended | `{"format":{"kind":"non_empty"},"severity":"warning"}` | [official_template](https://developers.google.com/interactive-media-ads/docs/sdks/html5/client-side/tags) |
 | `label` | recommended | `{"format":{"kind":"non_empty"},"severity":"warning"}` | [official_template](https://developers.google.com/interactive-media-ads/docs/sdks/html5/client-side/tags) |
 | `ad_mt` | optional | `{"allow_empty":true}` | [official_template](https://developers.google.com/interactive-media-ads/docs/sdks/html5/client-side/tags) |
+
+| Rule | Assertion and condition | Severity | Authority |
+| --- | --- | --- | --- |
+| `vendor.google-ima-interaction.ai.repeated` | `{"kind":"max_occurrences","param":"ai","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/iFeras93/e59c88bf8b6cc5f0f1e6c4c35c5dd34d) |
+| `vendor.google-ima-interaction.sigh.repeated` | `{"kind":"max_occurrences","param":"sigh","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/iFeras93/e59c88bf8b6cc5f0f1e6c4c35c5dd34d) |
+| `vendor.google-ima-interaction.label.repeated` | `{"kind":"max_occurrences","param":"label","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/iFeras93/e59c88bf8b6cc5f0f1e6c4c35c5dd34d) |
+| `vendor.google-ima-interaction.ad_mt.repeated` | `{"kind":"max_occurrences","param":"ad_mt","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/iFeras93/e59c88bf8b6cc5f0f1e6c4c35c5dd34d) |
 
 ## `vendor/google-ima-live-pcs`
 
@@ -7402,7 +7517,7 @@ Matcher: `{"hosts":["s.innovid.com"],"paths":["/1x1.gif"],"query_params_values":
 
 ## `vendor/innovid-video-progress`
 
-Advisory validation for percentage progress events on the Innovid tracking image. The source reporter sends video quartiles as percentages. Numeric values from zero through 100 can represent progress. Other event kinds, opaque identifiers and receiver acceptance remain open.
+Check the 0 to 100 progress value, ambiguous percentages and supplied identifiers on Innovid vpoint percent pixels. Blank device IDs and additional event types remain open.
 
 Manifest: [source](../crates/pixellint-core/rulepacks/vendor/innovid-video-progress.json).
 
@@ -7413,6 +7528,17 @@ Matcher: `{"hosts":["s.innovid.com"],"paths":["/1x1.gif"],"query_params_values":
 | Field | Requirement | Implemented checks | Authority |
 | --- | --- | --- | --- |
 | `event_value` | recommended | `{"severity":"warning","format":{"kind":"numeric_ranges","ranges":[{"minimum":0,"maximum":100}]}}` | [official_template](https://static.innovid.com/mobileapps/js/vpaid/1h41kg) |
+| `client_id` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/43b7151856ee6f9e62f44f04c795f5fb) |
+| `video_id` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/43b7151856ee6f9e62f44f04c795f5fb) |
+| `channel_id` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/43b7151856ee6f9e62f44f04c795f5fb) |
+| `publisher_id` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/43b7151856ee6f9e62f44f04c795f5fb) |
+| `placement_tag_id` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/43b7151856ee6f9e62f44f04c795f5fb) |
+| `project_hash` | optional | `{"severity":"warning","format":{"kind":"non_empty"}}` | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/43b7151856ee6f9e62f44f04c795f5fb) |
+| `placement_hash` | optional | `{"severity":"warning","format":{"kind":"non_empty"}}` | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/43b7151856ee6f9e62f44f04c795f5fb) |
+
+| Rule | Assertion and condition | Severity | Authority |
+| --- | --- | --- | --- |
+| `vendor.innovid-video-progress.event_value.repeated` | `{"kind":"max_occurrences","param":"event_value","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/HenrryCardenasM/43b7151856ee6f9e62f44f04c795f5fb) |
 
 ## `vendor/intercom-events`
 
@@ -7891,6 +8017,33 @@ Context: `{}`.
 | `content_type` | required | `{"json_type":"string","format":{"kind":"enum","values":["application/json"]}}` | [official_vendor](https://support.kochava.com/articles/server-to-server-integration/185-post-install-event-setup/) |
 | `body_encoding` | required | `{"json_type":"string","format":{"kind":"enum","values":["json"]}}` | [official_vendor](https://support.kochava.com/articles/server-to-server-integration/185-post-install-event-setup/) |
 | `url` | required | `{"json_type":"string","format":{"kind":"url","require_https":true}}` | [official_vendor](https://support.kochava.com/articles/server-to-server-integration/185-post-install-event-setup/) |
+
+## `vendor/krux-ad-impression`
+
+Check the configuration and supplied IDs on the Krux ad impression route. AMP event and pixel URLs have separate rules.
+
+Manifest: [source](../crates/pixellint-core/rulepacks/vendor/krux-ad-impression.json).
+
+Matcher: `{"hosts":["beacon.krxd.net"],"paths":["/ad_impression.gif"],"query_params_any":["confid","campaignid","placementid","advertiserid"]}`.
+
+### URL parameters
+
+| Field | Requirement | Implemented checks | Authority |
+| --- | --- | --- | --- |
+| `confid` | recommended | `{"severity":"warning","format":{"kind":"non_empty"}}` | [ecosystem_reference](https://urlscan.io/result/019f2692-8458-76da-abf6-a1a0c2baf620) |
+| `advertiserid` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://urlscan.io/result/019f2692-8458-76da-abf6-a1a0c2baf620) |
+| `campaignid` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://urlscan.io/result/019f2692-8458-76da-abf6-a1a0c2baf620) |
+| `placementid` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://urlscan.io/result/019f2692-8458-76da-abf6-a1a0c2baf620) |
+| `creativeid` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://urlscan.io/result/019f2692-8458-76da-abf6-a1a0c2baf620) |
+| `siteid` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://urlscan.io/result/019f2692-8458-76da-abf6-a1a0c2baf620) |
+| `adid` | optional | `{"severity":"warning","format":{"kind":"non_empty"}}` | [ecosystem_reference](https://urlscan.io/result/019f2692-8458-76da-abf6-a1a0c2baf620) |
+
+| Rule | Assertion and condition | Severity | Authority |
+| --- | --- | --- | --- |
+| `vendor.krux-ad-impression.confid.repeated` | `{"kind":"max_occurrences","param":"confid","max_occurrences":1}` | warning | [ecosystem_reference](https://urlscan.io/result/019f2692-8458-76da-abf6-a1a0c2baf620) |
+| `vendor.krux-ad-impression.campaignid.repeated` | `{"kind":"max_occurrences","param":"campaignid","max_occurrences":1}` | warning | [ecosystem_reference](https://urlscan.io/result/019f2692-8458-76da-abf6-a1a0c2baf620) |
+| `vendor.krux-ad-impression.placementid.repeated` | `{"kind":"max_occurrences","param":"placementid","max_occurrences":1}` | warning | [ecosystem_reference](https://urlscan.io/result/019f2692-8458-76da-abf6-a1a0c2baf620) |
+| `vendor.krux-ad-impression.creativeid.repeated` | `{"kind":"max_occurrences","param":"creativeid","max_occurrences":1}` | warning | [ecosystem_reference](https://urlscan.io/result/019f2692-8458-76da-abf6-a1a0c2baf620) |
 
 ## `vendor/krux-amp`
 
@@ -14654,6 +14807,35 @@ Matcher: `{"hosts":["verifi.podscribe.com"],"paths":["/pxl"],"query_params_value
 | `ua` | optional | `{"severity":"warning","format_severity":"warning","allow_empty":true}` | [official_template](https://help.podscribe.com/measurement/2ZBnvGeWNLNMWii3CPyVig/tracking-performance-by-creative/ooTCC1X6mccM5nnSL2S1sN) |
 | `creativeid` | optional | `{"severity":"warning","format_severity":"warning","allow_empty":true}` | [official_template](https://help.podscribe.com/measurement/2ZBnvGeWNLNMWii3CPyVig/tracking-performance-by-creative/ooTCC1X6mccM5nnSL2S1sN) |
 
+## `vendor/podscribe-publisher-pixel`
+
+Check version 1 callbacks with a pid slot. Permit empty episode IDs and unresolved timestamps. The platform-specific PRX template remains separate.
+
+Manifest: [source](../crates/pixellint-core/rulepacks/vendor/podscribe-publisher-pixel.json).
+
+Matcher: `{"hosts":["verifi.podscribe.com"],"paths":["/pxl"],"query_params_any":["pid"],"query_params_values":[{"name":"v","values":["1"]}]}`.
+
+### URL parameters
+
+| Field | Requirement | Implemented checks | Authority |
+| --- | --- | --- | --- |
+| `v` | optional | `{"severity":"warning","format":{"kind":"non_empty"}}` | [ecosystem_reference](https://art19.zendesk.com/hc/en-us/articles/12202809011597-Setting-Up-3rd-Party-Measurement-Podscribe) |
+| `pid` | optional | `{"severity":"warning","format":{"kind":"non_empty"}}` | [ecosystem_reference](https://art19.zendesk.com/hc/en-us/articles/12202809011597-Setting-Up-3rd-Party-Measurement-Podscribe) |
+| `advertiser` | recommended | `{"severity":"warning","format":{"kind":"non_empty"}}` | [ecosystem_reference](https://art19.zendesk.com/hc/en-us/articles/12202809011597-Setting-Up-3rd-Party-Measurement-Podscribe) |
+| `client` | optional | `{"severity":"warning","format":{"kind":"non_empty"}}` | [ecosystem_reference](https://art19.zendesk.com/hc/en-us/articles/12202809011597-Setting-Up-3rd-Party-Measurement-Podscribe) |
+| `pub` | recommended | `{"severity":"warning","format":{"kind":"non_empty"}}` | [ecosystem_reference](https://art19.zendesk.com/hc/en-us/articles/12202809011597-Setting-Up-3rd-Party-Measurement-Podscribe) |
+| `plt` | recommended | `{"severity":"warning","format":{"kind":"non_empty"}}` | [ecosystem_reference](https://art19.zendesk.com/hc/en-us/articles/12202809011597-Setting-Up-3rd-Party-Measurement-Podscribe) |
+| `dt` | optional | `{"severity":"warning","allow_empty":true}` | [ecosystem_reference](https://art19.zendesk.com/hc/en-us/articles/12202809011597-Setting-Up-3rd-Party-Measurement-Podscribe) |
+
+| Rule | Assertion and condition | Severity | Authority |
+| --- | --- | --- | --- |
+| `vendor.podscribe-publisher-pixel.v.repeated` | `{"kind":"max_occurrences","param":"v","max_occurrences":1}` | warning | [ecosystem_reference](https://art19.zendesk.com/hc/en-us/articles/12202809011597-Setting-Up-3rd-Party-Measurement-Podscribe) |
+| `vendor.podscribe-publisher-pixel.pid.repeated` | `{"kind":"max_occurrences","param":"pid","max_occurrences":1}` | warning | [ecosystem_reference](https://art19.zendesk.com/hc/en-us/articles/12202809011597-Setting-Up-3rd-Party-Measurement-Podscribe) |
+| `vendor.podscribe-publisher-pixel.advertiser.repeated` | `{"kind":"max_occurrences","param":"advertiser","max_occurrences":1}` | warning | [ecosystem_reference](https://art19.zendesk.com/hc/en-us/articles/12202809011597-Setting-Up-3rd-Party-Measurement-Podscribe) |
+| `vendor.podscribe-publisher-pixel.pub.repeated` | `{"kind":"max_occurrences","param":"pub","max_occurrences":1}` | warning | [ecosystem_reference](https://art19.zendesk.com/hc/en-us/articles/12202809011597-Setting-Up-3rd-Party-Measurement-Podscribe) |
+| `vendor.podscribe-publisher-pixel.plt.repeated` | `{"kind":"max_occurrences","param":"plt","max_occurrences":1}` | warning | [ecosystem_reference](https://art19.zendesk.com/hc/en-us/articles/12202809011597-Setting-Up-3rd-Party-Measurement-Podscribe) |
+| `vendor.podscribe-publisher-pixel.dt.repeated` | `{"kind":"max_occurrences","param":"dt","max_occurrences":1}` | warning | [ecosystem_reference](https://art19.zendesk.com/hc/en-us/articles/12202809011597-Setting-Up-3rd-Party-Measurement-Podscribe) |
+
 ## `vendor/posthog`
 
 Event capture requests to PostHog, as a single event or as a batch.
@@ -15081,6 +15263,64 @@ Context: `{}`.
 | --- | --- | --- | --- |
 | `vendor.posthog.http.modern_post_required` | `{"kind":"format","param":"method","format":{"kind":"enum","values":["POST"]},"condition":{"kind":"all","conditions":[{"kind":"value_pattern","param":"path","pattern":"^/(?:i/v0/e\|batch)/?$"},{"kind":"not","condition":{"kind":"value_in","param":"method","values":["OPTIONS"]}}]}}` | error | [official_vendor](https://posthog.com/docs/api/capture) |
 | `vendor.posthog.http.event_entity_required` | `{"kind":"require_any_of","groups":[["body"]],"condition":{"kind":"all","conditions":[{"kind":"value_pattern","param":"path","pattern":"^/(?:i/v0/e\|batch)/?$"},{"kind":"value_in","param":"method","values":["POST"]}]}}` | error | [official_vendor](https://posthog.com/docs/api/capture) |
+
+## `vendor/pubmatic-display-tracker`
+
+Check the impression identifier and supplied decimal fields on AdDisplayTrackerServlet. Treat the checksum as opaque.
+
+Manifest: [source](../crates/pixellint-core/rulepacks/vendor/pubmatic-display-tracker.json).
+
+Matcher: `{"hosts":["st.pubmatic.com"],"paths":["/AdServer/AdDisplayTrackerServlet"],"query_params_any":["imprId"]}`.
+
+### URL parameters
+
+| Field | Requirement | Implemented checks | Authority |
+| --- | --- | --- | --- |
+| `operId` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://whogetsmydata.com/website/domestiquecycling.com) |
+| `pubId` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://whogetsmydata.com/website/domestiquecycling.com) |
+| `siteId` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://whogetsmydata.com/website/domestiquecycling.com) |
+| `adId` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://whogetsmydata.com/website/domestiquecycling.com) |
+| `imprId` | optional | `{"severity":"warning","format":{"kind":"non_empty"}}` | [ecosystem_reference](https://whogetsmydata.com/website/domestiquecycling.com) |
+
+| Rule | Assertion and condition | Severity | Authority |
+| --- | --- | --- | --- |
+| `vendor.pubmatic-display-tracker.operId.repeated` | `{"kind":"max_occurrences","param":"operId","max_occurrences":1}` | warning | [ecosystem_reference](https://whogetsmydata.com/website/domestiquecycling.com) |
+| `vendor.pubmatic-display-tracker.pubId.repeated` | `{"kind":"max_occurrences","param":"pubId","max_occurrences":1}` | warning | [ecosystem_reference](https://whogetsmydata.com/website/domestiquecycling.com) |
+| `vendor.pubmatic-display-tracker.siteId.repeated` | `{"kind":"max_occurrences","param":"siteId","max_occurrences":1}` | warning | [ecosystem_reference](https://whogetsmydata.com/website/domestiquecycling.com) |
+| `vendor.pubmatic-display-tracker.adId.repeated` | `{"kind":"max_occurrences","param":"adId","max_occurrences":1}` | warning | [ecosystem_reference](https://whogetsmydata.com/website/domestiquecycling.com) |
+| `vendor.pubmatic-display-tracker.imprId.repeated` | `{"kind":"max_occurrences","param":"imprId","max_occurrences":1}` | warning | [ecosystem_reference](https://whogetsmydata.com/website/domestiquecycling.com) |
+
+## `vendor/pubmatic-video-track`
+
+Check numeric slots, opaque impression and creative IDs and a supplied er macro on video /track callbacks.
+
+Manifest: [source](../crates/pixellint-core/rulepacks/vendor/pubmatic-video-track.json).
+
+Matcher: `{"hosts":["st.pubmatic.com"],"paths":["/track"],"query_params_any":["impid"],"query_params_none":["vadsId"]}`.
+
+### URL parameters
+
+| Field | Requirement | Implemented checks | Authority |
+| --- | --- | --- | --- |
+| `operId` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://www.glos.si/creative/cm98guqr20044jx0kr8s1p1lu) |
+| `adType` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://www.glos.si/creative/cm98guqr20044jx0kr8s1p1lu) |
+| `ts` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://www.glos.si/creative/cm98guqr20044jx0kr8s1p1lu) |
+| `ucrid` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://www.glos.si/creative/cm98guqr20044jx0kr8s1p1lu) |
+| `advertiser_id` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://www.glos.si/creative/cm98guqr20044jx0kr8s1p1lu) |
+| `impid` | optional | `{"severity":"warning","format":{"kind":"non_empty"}}` | [ecosystem_reference](https://www.glos.si/creative/cm98guqr20044jx0kr8s1p1lu) |
+| `crId` | optional | `{"severity":"warning","format":{"kind":"non_empty"}}` | [ecosystem_reference](https://www.glos.si/creative/cm98guqr20044jx0kr8s1p1lu) |
+| `er` | optional | `{"severity":"warning","format":{"kind":"vast_error_code"}}` | [ecosystem_reference](https://www.glos.si/creative/cm98guqr20044jx0kr8s1p1lu) |
+
+| Rule | Assertion and condition | Severity | Authority |
+| --- | --- | --- | --- |
+| `vendor.pubmatic-video-track.operId.repeated` | `{"kind":"max_occurrences","param":"operId","max_occurrences":1}` | warning | [ecosystem_reference](https://www.glos.si/creative/cm98guqr20044jx0kr8s1p1lu) |
+| `vendor.pubmatic-video-track.impid.repeated` | `{"kind":"max_occurrences","param":"impid","max_occurrences":1}` | warning | [ecosystem_reference](https://www.glos.si/creative/cm98guqr20044jx0kr8s1p1lu) |
+| `vendor.pubmatic-video-track.crId.repeated` | `{"kind":"max_occurrences","param":"crId","max_occurrences":1}` | warning | [ecosystem_reference](https://www.glos.si/creative/cm98guqr20044jx0kr8s1p1lu) |
+| `vendor.pubmatic-video-track.ucrid.repeated` | `{"kind":"max_occurrences","param":"ucrid","max_occurrences":1}` | warning | [ecosystem_reference](https://www.glos.si/creative/cm98guqr20044jx0kr8s1p1lu) |
+| `vendor.pubmatic-video-track.adType.repeated` | `{"kind":"max_occurrences","param":"adType","max_occurrences":1}` | warning | [ecosystem_reference](https://www.glos.si/creative/cm98guqr20044jx0kr8s1p1lu) |
+| `vendor.pubmatic-video-track.ts.repeated` | `{"kind":"max_occurrences","param":"ts","max_occurrences":1}` | warning | [ecosystem_reference](https://www.glos.si/creative/cm98guqr20044jx0kr8s1p1lu) |
+| `vendor.pubmatic-video-track.advertiser_id.repeated` | `{"kind":"max_occurrences","param":"advertiser_id","max_occurrences":1}` | warning | [ecosystem_reference](https://www.glos.si/creative/cm98guqr20044jx0kr8s1p1lu) |
+| `vendor.pubmatic-video-track.er.repeated` | `{"kind":"max_occurrences","param":"er","max_occurrences":1}` | warning | [ecosystem_reference](https://www.glos.si/creative/cm98guqr20044jx0kr8s1p1lu) |
 
 ## `vendor/pubmatic-vpaid-error`
 

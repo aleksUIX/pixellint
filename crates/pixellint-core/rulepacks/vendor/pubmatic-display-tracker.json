@@ -1,0 +1,118 @@
+{
+  "id": "vendor/pubmatic-display-tracker",
+  "display_name": "PubMatic display tracker",
+  "vendor": "pubmatic",
+  "description": "Check the impression identifier and supplied decimal fields on AdDisplayTrackerServlet. Treat the checksum as opaque.",
+  "source_level": "ecosystem_reference",
+  "docs": "https://whogetsmydata.com/website/domestiquecycling.com",
+  "match": {
+    "hosts": [
+      "st.pubmatic.com"
+    ],
+    "paths": [
+      "/AdServer/AdDisplayTrackerServlet"
+    ],
+    "query_params_any": [
+      "imprId"
+    ]
+  },
+  "params": [
+    {
+      "name": "operId",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "integer"
+      },
+      "description": "The reference callback uses decimal digits for operId. No fixed length is assumed.",
+      "fix_hint": "Compare operId with the generated callback and restore its original value."
+    },
+    {
+      "name": "pubId",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "integer"
+      },
+      "description": "The reference callback uses decimal digits for pubId. No fixed length is assumed.",
+      "fix_hint": "Compare pubId with the generated callback and restore its original value."
+    },
+    {
+      "name": "siteId",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "integer"
+      },
+      "description": "The reference callback uses decimal digits for siteId. No fixed length is assumed.",
+      "fix_hint": "Compare siteId with the generated callback and restore its original value."
+    },
+    {
+      "name": "adId",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "integer"
+      },
+      "description": "The reference callback uses decimal digits for adId. No fixed length is assumed.",
+      "fix_hint": "Compare adId with the generated callback and restore its original value."
+    },
+    {
+      "name": "imprId",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "non_empty"
+      },
+      "description": "The reference callback carries a populated imprId value. Its contents remain opaque.",
+      "fix_hint": "Compare imprId with the generated callback and restore its original value."
+    }
+  ],
+  "rules": [
+    {
+      "code": "vendor.pubmatic-display-tracker.operId.repeated",
+      "kind": "max_occurrences",
+      "param": "operId",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns operId once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the operId assignments with the generated tag before removing a duplicate."
+    },
+    {
+      "code": "vendor.pubmatic-display-tracker.pubId.repeated",
+      "kind": "max_occurrences",
+      "param": "pubId",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns pubId once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the pubId assignments with the generated tag before removing a duplicate."
+    },
+    {
+      "code": "vendor.pubmatic-display-tracker.siteId.repeated",
+      "kind": "max_occurrences",
+      "param": "siteId",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns siteId once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the siteId assignments with the generated tag before removing a duplicate."
+    },
+    {
+      "code": "vendor.pubmatic-display-tracker.adId.repeated",
+      "kind": "max_occurrences",
+      "param": "adId",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns adId once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the adId assignments with the generated tag before removing a duplicate."
+    },
+    {
+      "code": "vendor.pubmatic-display-tracker.imprId.repeated",
+      "kind": "max_occurrences",
+      "param": "imprId",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns imprId once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the imprId assignments with the generated tag before removing a duplicate."
+    }
+  ]
+}

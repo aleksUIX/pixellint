@@ -1,7 +1,7 @@
 {
   "id": "vendor/cm360-vast-event",
   "display_name": "Campaign Manager 360 VAST event pixels",
-  "description": "CM360-exported VAST event pixels on googlesyndication.com /ddm/activity, whose event payload rides as dc_oe. Floodlight src;type;cat;ord tags and GAM pagead hops are different packs.",
+  "description": "Check the CM360 event payload, optional decimal fields and error macro on the exact /ddm/activity route. The separate /ddm/activity_ext format remains outside this pack.",
   "vendor": "google",
   "source_level": "ecosystem_reference",
   "docs": "https://support.google.com/campaignmanager/answer/2826636",
@@ -10,8 +10,8 @@
     "host_suffixes": [
       "googlesyndication.com"
     ],
-    "path_contains": [
-      "/ddm/activity"
+    "path_patterns": [
+      "/ddm/activity(?:/.*|;.*)?"
     ]
   },
   "params": [
@@ -21,10 +21,146 @@
       "format": {
         "kind": "non_empty"
       },
-      "description": "It is the event payload Campaign Manager writes into exported VAST. Google does not publish a table for dc_oe; generated tags always include it, so an empty or missing value is a truncated export. eid1 is not contracted.",
+      "description": "Campaign Manager exports carry the event payload in dc_oe. Its contents are opaque.",
       "fix_hint": "Export the VAST tag again from Campaign Manager 360 so dc_oe is present and non-empty.",
       "doc": "https://support.google.com/campaignmanager/answer/2826636"
+    },
+    {
+      "name": "met",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "integer"
+      },
+      "description": "The reference callback uses decimal digits for met. No fixed length is assumed.",
+      "fix_hint": "Compare met with the generated callback and restore its original value.",
+      "source_level": "ecosystem_reference",
+      "doc": "https://gist.github.com/MuhammadAhsanullahII/b41116709880aeb7b39e59815cb68ff0"
+    },
+    {
+      "name": "ecn1",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "integer"
+      },
+      "description": "The reference callback uses decimal digits for ecn1. No fixed length is assumed.",
+      "fix_hint": "Compare ecn1 with the generated callback and restore its original value.",
+      "source_level": "ecosystem_reference",
+      "doc": "https://gist.github.com/MuhammadAhsanullahII/b41116709880aeb7b39e59815cb68ff0"
+    },
+    {
+      "name": "etm1",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "integer"
+      },
+      "description": "The reference callback uses decimal digits for etm1. No fixed length is assumed.",
+      "fix_hint": "Compare etm1 with the generated callback and restore its original value.",
+      "source_level": "ecosystem_reference",
+      "doc": "https://gist.github.com/MuhammadAhsanullahII/b41116709880aeb7b39e59815cb68ff0"
+    },
+    {
+      "name": "eid1",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "integer"
+      },
+      "description": "The reference callback uses decimal digits for eid1. No fixed length is assumed.",
+      "fix_hint": "Compare eid1 with the generated callback and restore its original value.",
+      "source_level": "ecosystem_reference",
+      "doc": "https://gist.github.com/MuhammadAhsanullahII/b41116709880aeb7b39e59815cb68ff0"
+    },
+    {
+      "name": "errorcode",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "vast_error_code"
+      },
+      "description": "In the published eid1=200015 error event, errorcode carries [ERRORCODE] or the player code. Other event IDs can carry verification reasons.",
+      "fix_hint": "Preserve [ERRORCODE] in the template and use the actual player code in a fired request.",
+      "source_level": "ecosystem_reference",
+      "doc": "https://gist.github.com/MuhammadAhsanullahII/b41116709880aeb7b39e59815cb68ff0",
+      "condition": {
+        "kind": "all_values_in",
+        "params": [
+          "eid1"
+        ],
+        "values": [
+          "200015"
+        ]
+      }
     }
   ],
-  "rules": []
+  "rules": [
+    {
+      "code": "vendor.cm360-vast-event.dc_oe.repeated",
+      "kind": "max_occurrences",
+      "param": "dc_oe",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns dc_oe once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the dc_oe assignments with the generated tag before removing a duplicate.",
+      "source_level": "ecosystem_reference",
+      "doc": "https://gist.github.com/MuhammadAhsanullahII/b41116709880aeb7b39e59815cb68ff0"
+    },
+    {
+      "code": "vendor.cm360-vast-event.met.repeated",
+      "kind": "max_occurrences",
+      "param": "met",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns met once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the met assignments with the generated tag before removing a duplicate.",
+      "source_level": "ecosystem_reference",
+      "doc": "https://gist.github.com/MuhammadAhsanullahII/b41116709880aeb7b39e59815cb68ff0"
+    },
+    {
+      "code": "vendor.cm360-vast-event.ecn1.repeated",
+      "kind": "max_occurrences",
+      "param": "ecn1",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns ecn1 once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the ecn1 assignments with the generated tag before removing a duplicate.",
+      "source_level": "ecosystem_reference",
+      "doc": "https://gist.github.com/MuhammadAhsanullahII/b41116709880aeb7b39e59815cb68ff0"
+    },
+    {
+      "code": "vendor.cm360-vast-event.etm1.repeated",
+      "kind": "max_occurrences",
+      "param": "etm1",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns etm1 once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the etm1 assignments with the generated tag before removing a duplicate.",
+      "source_level": "ecosystem_reference",
+      "doc": "https://gist.github.com/MuhammadAhsanullahII/b41116709880aeb7b39e59815cb68ff0"
+    },
+    {
+      "code": "vendor.cm360-vast-event.eid1.repeated",
+      "kind": "max_occurrences",
+      "param": "eid1",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns eid1 once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the eid1 assignments with the generated tag before removing a duplicate.",
+      "source_level": "ecosystem_reference",
+      "doc": "https://gist.github.com/MuhammadAhsanullahII/b41116709880aeb7b39e59815cb68ff0"
+    },
+    {
+      "code": "vendor.cm360-vast-event.errorcode.repeated",
+      "kind": "max_occurrences",
+      "param": "errorcode",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns errorcode once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the errorcode assignments with the generated tag before removing a duplicate.",
+      "source_level": "ecosystem_reference",
+      "doc": "https://gist.github.com/MuhammadAhsanullahII/b41116709880aeb7b39e59815cb68ff0"
+    }
+  ]
 }

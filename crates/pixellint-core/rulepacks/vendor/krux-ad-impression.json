@@ -1,0 +1,132 @@
+{
+  "id": "vendor/krux-ad-impression",
+  "display_name": "Krux ad impression pixel",
+  "vendor": "salesforce",
+  "description": "Check the configuration and supplied IDs on the Krux ad impression route. AMP event and pixel URLs have separate rules.",
+  "source_level": "ecosystem_reference",
+  "docs": "https://urlscan.io/result/019f2692-8458-76da-abf6-a1a0c2baf620",
+  "match": {
+    "hosts": [
+      "beacon.krxd.net"
+    ],
+    "paths": [
+      "/ad_impression.gif"
+    ],
+    "query_params_any": [
+      "confid",
+      "campaignid",
+      "placementid",
+      "advertiserid"
+    ]
+  },
+  "params": [
+    {
+      "name": "confid",
+      "requirement": "recommended",
+      "severity": "warning",
+      "format": {
+        "kind": "non_empty"
+      },
+      "description": "The reference callback carries a populated confid value. Its contents remain opaque.",
+      "fix_hint": "Compare confid with the generated callback and restore its original value."
+    },
+    {
+      "name": "advertiserid",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "integer"
+      },
+      "description": "The reference callback uses decimal digits for advertiserid. No fixed length is assumed.",
+      "fix_hint": "Compare advertiserid with the generated callback and restore its original value."
+    },
+    {
+      "name": "campaignid",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "integer"
+      },
+      "description": "The reference callback uses decimal digits for campaignid. No fixed length is assumed.",
+      "fix_hint": "Compare campaignid with the generated callback and restore its original value."
+    },
+    {
+      "name": "placementid",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "integer"
+      },
+      "description": "The reference callback uses decimal digits for placementid. No fixed length is assumed.",
+      "fix_hint": "Compare placementid with the generated callback and restore its original value."
+    },
+    {
+      "name": "creativeid",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "integer"
+      },
+      "description": "The reference callback uses decimal digits for creativeid. No fixed length is assumed.",
+      "fix_hint": "Compare creativeid with the generated callback and restore its original value."
+    },
+    {
+      "name": "siteid",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "integer"
+      },
+      "description": "The reference callback uses decimal digits for siteid. No fixed length is assumed.",
+      "fix_hint": "Compare siteid with the generated callback and restore its original value."
+    },
+    {
+      "name": "adid",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "non_empty"
+      },
+      "description": "The reference callback carries a populated adid value. Its contents remain opaque.",
+      "fix_hint": "Compare adid with the generated callback and restore its original value."
+    }
+  ],
+  "rules": [
+    {
+      "code": "vendor.krux-ad-impression.confid.repeated",
+      "kind": "max_occurrences",
+      "param": "confid",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns confid once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the confid assignments with the generated tag before removing a duplicate."
+    },
+    {
+      "code": "vendor.krux-ad-impression.campaignid.repeated",
+      "kind": "max_occurrences",
+      "param": "campaignid",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns campaignid once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the campaignid assignments with the generated tag before removing a duplicate."
+    },
+    {
+      "code": "vendor.krux-ad-impression.placementid.repeated",
+      "kind": "max_occurrences",
+      "param": "placementid",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns placementid once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the placementid assignments with the generated tag before removing a duplicate."
+    },
+    {
+      "code": "vendor.krux-ad-impression.creativeid.repeated",
+      "kind": "max_occurrences",
+      "param": "creativeid",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns creativeid once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the creativeid assignments with the generated tag before removing a duplicate."
+    }
+  ]
+}

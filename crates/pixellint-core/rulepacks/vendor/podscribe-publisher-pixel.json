@@ -1,0 +1,153 @@
+{
+  "id": "vendor/podscribe-publisher-pixel",
+  "display_name": "Podscribe publisher impression pixel",
+  "vendor": "podscribe",
+  "description": "Check version 1 callbacks with a pid slot. Permit empty episode IDs and unresolved timestamps. The platform-specific PRX template remains separate.",
+  "source_level": "ecosystem_reference",
+  "docs": "https://art19.zendesk.com/hc/en-us/articles/12202809011597-Setting-Up-3rd-Party-Measurement-Podscribe",
+  "match": {
+    "hosts": [
+      "verifi.podscribe.com"
+    ],
+    "paths": [
+      "/pxl"
+    ],
+    "query_params_any": [
+      "pid"
+    ],
+    "query_params_values": [
+      {
+        "name": "v",
+        "values": [
+          "1"
+        ]
+      }
+    ]
+  },
+  "params": [
+    {
+      "name": "v",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "non_empty"
+      },
+      "description": "The reference callback carries a populated v value. Its contents remain opaque.",
+      "fix_hint": "Compare v with the generated callback and restore its original value."
+    },
+    {
+      "name": "pid",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "non_empty"
+      },
+      "description": "The reference callback carries a populated pid value. Its contents remain opaque.",
+      "fix_hint": "Compare pid with the generated callback and restore its original value."
+    },
+    {
+      "name": "advertiser",
+      "requirement": "recommended",
+      "severity": "warning",
+      "format": {
+        "kind": "non_empty"
+      },
+      "description": "The reference callback carries a populated advertiser value. Its contents remain opaque.",
+      "fix_hint": "Compare advertiser with the generated callback and restore its original value."
+    },
+    {
+      "name": "client",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "non_empty"
+      },
+      "description": "The reference callback carries a populated client value. Its contents remain opaque.",
+      "fix_hint": "Compare client with the generated callback and restore its original value."
+    },
+    {
+      "name": "pub",
+      "requirement": "recommended",
+      "severity": "warning",
+      "format": {
+        "kind": "non_empty"
+      },
+      "description": "The reference callback carries a populated pub value. Its contents remain opaque.",
+      "fix_hint": "Compare pub with the generated callback and restore its original value."
+    },
+    {
+      "name": "plt",
+      "requirement": "recommended",
+      "severity": "warning",
+      "format": {
+        "kind": "non_empty"
+      },
+      "description": "The reference callback carries a populated plt value. Its contents remain opaque.",
+      "fix_hint": "Compare plt with the generated callback and restore its original value."
+    },
+    {
+      "name": "dt",
+      "requirement": "optional",
+      "severity": "warning",
+      "allow_empty": true,
+      "description": "The publisher can supply a timestamp or defer its substitution.",
+      "fix_hint": "Compare dt with the generated callback and restore its original value."
+    }
+  ],
+  "rules": [
+    {
+      "code": "vendor.podscribe-publisher-pixel.v.repeated",
+      "kind": "max_occurrences",
+      "param": "v",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns v once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the v assignments with the generated tag before removing a duplicate."
+    },
+    {
+      "code": "vendor.podscribe-publisher-pixel.pid.repeated",
+      "kind": "max_occurrences",
+      "param": "pid",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns pid once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the pid assignments with the generated tag before removing a duplicate."
+    },
+    {
+      "code": "vendor.podscribe-publisher-pixel.advertiser.repeated",
+      "kind": "max_occurrences",
+      "param": "advertiser",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns advertiser once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the advertiser assignments with the generated tag before removing a duplicate."
+    },
+    {
+      "code": "vendor.podscribe-publisher-pixel.pub.repeated",
+      "kind": "max_occurrences",
+      "param": "pub",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns pub once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the pub assignments with the generated tag before removing a duplicate."
+    },
+    {
+      "code": "vendor.podscribe-publisher-pixel.plt.repeated",
+      "kind": "max_occurrences",
+      "param": "plt",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns plt once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the plt assignments with the generated tag before removing a duplicate."
+    },
+    {
+      "code": "vendor.podscribe-publisher-pixel.dt.repeated",
+      "kind": "max_occurrences",
+      "param": "dt",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns dt once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the dt assignments with the generated tag before removing a duplicate."
+    }
+  ]
+}

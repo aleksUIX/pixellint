@@ -4,7 +4,7 @@
   "vendor": "google",
   "source_level": "official_template",
   "docs": "https://developers.google.com/interactive-media-ads/docs/sdks/html5/client-side/tags",
-  "description": "Interaction URLs returned by the official Google IMA single-inline sample ad unit through its standard and live ad producers. Missing generated ai, sigh or event label is a template completeness advisory. Opaque signatures, additional server variants and session correctness are outside these locally observable checks.",
+  "description": "Check generated ai, sigh and label values on standard and live IMA interaction URLs. Flag duplicate event and ad_mt assignments without limiting event names.",
   "match": {
     "hosts": [
       "pubads.g.doubleclick.net"
@@ -51,5 +51,50 @@
       "description": "Optional macro-bearing field emitted on tracking URLs. Server template controls its interpretation."
     }
   ],
-  "rules": []
+  "rules": [
+    {
+      "code": "vendor.google-ima-interaction.ai.repeated",
+      "kind": "max_occurrences",
+      "param": "ai",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns ai once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the ai assignments with the generated tag before removing a duplicate.",
+      "source_level": "ecosystem_reference",
+      "doc": "https://gist.github.com/iFeras93/e59c88bf8b6cc5f0f1e6c4c35c5dd34d"
+    },
+    {
+      "code": "vendor.google-ima-interaction.sigh.repeated",
+      "kind": "max_occurrences",
+      "param": "sigh",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns sigh once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the sigh assignments with the generated tag before removing a duplicate.",
+      "source_level": "ecosystem_reference",
+      "doc": "https://gist.github.com/iFeras93/e59c88bf8b6cc5f0f1e6c4c35c5dd34d"
+    },
+    {
+      "code": "vendor.google-ima-interaction.label.repeated",
+      "kind": "max_occurrences",
+      "param": "label",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns label once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the label assignments with the generated tag before removing a duplicate.",
+      "source_level": "ecosystem_reference",
+      "doc": "https://gist.github.com/iFeras93/e59c88bf8b6cc5f0f1e6c4c35c5dd34d"
+    },
+    {
+      "code": "vendor.google-ima-interaction.ad_mt.repeated",
+      "kind": "max_occurrences",
+      "param": "ad_mt",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns ad_mt once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the ad_mt assignments with the generated tag before removing a duplicate.",
+      "source_level": "ecosystem_reference",
+      "doc": "https://gist.github.com/iFeras93/e59c88bf8b6cc5f0f1e6c4c35c5dd34d"
+    }
+  ]
 }

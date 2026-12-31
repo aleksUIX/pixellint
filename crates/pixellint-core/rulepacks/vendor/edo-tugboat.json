@@ -1,0 +1,100 @@
+{
+  "id": "vendor/edo-tugboat",
+  "display_name": "EDO Tugboat impression pixel",
+  "vendor": "edo",
+  "description": "Check blank or repeated identifiers on the observed Tugboat image URL. The version and identifiers have no prescribed syntax.",
+  "source_level": "ecosystem_reference",
+  "docs": "https://whogetsmydata.com/website/advisorhub.com",
+  "match": {
+    "hosts": [
+      "lighthouse.edoinc.com"
+    ],
+    "paths": [
+      "/tugboat.gif"
+    ],
+    "query_params_any": [
+      "creative_id",
+      "placement_id"
+    ]
+  },
+  "params": [
+    {
+      "name": "id",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "non_empty"
+      },
+      "description": "The reference callback carries a populated id value. Its contents remain opaque.",
+      "fix_hint": "Compare id with the generated callback and restore its original value."
+    },
+    {
+      "name": "v",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "non_empty"
+      },
+      "description": "The reference callback carries a populated v value. Its contents remain opaque.",
+      "fix_hint": "Compare v with the generated callback and restore its original value."
+    },
+    {
+      "name": "creative_id",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "non_empty"
+      },
+      "description": "The reference callback carries a populated creative_id value. Its contents remain opaque.",
+      "fix_hint": "Compare creative_id with the generated callback and restore its original value."
+    },
+    {
+      "name": "placement_id",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "non_empty"
+      },
+      "description": "The reference callback carries a populated placement_id value. Its contents remain opaque.",
+      "fix_hint": "Compare placement_id with the generated callback and restore its original value."
+    }
+  ],
+  "rules": [
+    {
+      "code": "vendor.edo-tugboat.id.repeated",
+      "kind": "max_occurrences",
+      "param": "id",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns id once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the id assignments with the generated tag before removing a duplicate."
+    },
+    {
+      "code": "vendor.edo-tugboat.v.repeated",
+      "kind": "max_occurrences",
+      "param": "v",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns v once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the v assignments with the generated tag before removing a duplicate."
+    },
+    {
+      "code": "vendor.edo-tugboat.creative_id.repeated",
+      "kind": "max_occurrences",
+      "param": "creative_id",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns creative_id once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the creative_id assignments with the generated tag before removing a duplicate."
+    },
+    {
+      "code": "vendor.edo-tugboat.placement_id.repeated",
+      "kind": "max_occurrences",
+      "param": "placement_id",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns placement_id once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the placement_id assignments with the generated tag before removing a duplicate."
+    }
+  ]
+}

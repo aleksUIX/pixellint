@@ -120,6 +120,34 @@ pub const BUILTIN_VENDOR_MANIFESTS: &[(&str, &str)] = &[
         include_str!("../rulepacks/vendor/exoclick-vast.json"),
     ),
     (
+        "vendor/krux-ad-impression",
+        include_str!("../rulepacks/vendor/krux-ad-impression.json"),
+    ),
+    (
+        "vendor/edo-tugboat",
+        include_str!("../rulepacks/vendor/edo-tugboat.json"),
+    ),
+    (
+        "vendor/podscribe-publisher-pixel",
+        include_str!("../rulepacks/vendor/podscribe-publisher-pixel.json"),
+    ),
+    (
+        "vendor/extreme-reach-duration",
+        include_str!("../rulepacks/vendor/extreme-reach-duration.json"),
+    ),
+    (
+        "vendor/extreme-reach-error",
+        include_str!("../rulepacks/vendor/extreme-reach-error.json"),
+    ),
+    (
+        "vendor/pubmatic-video-track",
+        include_str!("../rulepacks/vendor/pubmatic-video-track.json"),
+    ),
+    (
+        "vendor/pubmatic-display-tracker",
+        include_str!("../rulepacks/vendor/pubmatic-display-tracker.json"),
+    ),
+    (
         "vendor/extreme-reach-cp-imp",
         include_str!("../rulepacks/vendor/extreme-reach-cp-imp.json"),
     ),

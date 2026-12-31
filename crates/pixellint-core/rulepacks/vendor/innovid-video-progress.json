@@ -1,16 +1,30 @@
 {
   "id": "vendor/innovid-video-progress",
   "display_name": "Innovid video progress pixel",
-  "description": "Advisory validation for percentage progress events on the Innovid tracking image. The source reporter sends video quartiles as percentages. Numeric values from zero through 100 can represent progress. Other event kinds, opaque identifiers and receiver acceptance remain open.",
+  "description": "Check the 0 to 100 progress value, ambiguous percentages and supplied identifiers on Innovid vpoint percent pixels. Blank device IDs and additional event types remain open.",
   "vendor": "innovid",
   "source_level": "official_template",
   "docs": "https://static.innovid.com/mobileapps/js/vpaid/1h41kg",
   "match": {
-    "hosts": ["s.innovid.com"],
-    "paths": ["/1x1.gif"],
+    "hosts": [
+      "s.innovid.com"
+    ],
+    "paths": [
+      "/1x1.gif"
+    ],
     "query_params_values": [
-      {"name": "action", "values": ["vpoint"]},
-      {"name": "event_id", "values": ["percent"]}
+      {
+        "name": "action",
+        "values": [
+          "vpoint"
+        ]
+      },
+      {
+        "name": "event_id",
+        "values": [
+          "percent"
+        ]
+      }
     ]
   },
   "params": [
@@ -20,10 +34,112 @@
       "severity": "warning",
       "format": {
         "kind": "numeric_ranges",
-        "ranges": [{"minimum": 0, "maximum": 100}]
+        "ranges": [
+          {
+            "minimum": 0,
+            "maximum": 100
+          }
+        ]
       },
       "description": "The published Innovid video progress reporter submits the percentage as event_value. This advice checks for a populated number from zero through 100.",
       "fix_hint": "Compare the value with the provisioned tracker for this video progress event."
+    },
+    {
+      "name": "client_id",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "integer"
+      },
+      "description": "The reference callback uses decimal digits for client_id. No fixed length is assumed.",
+      "fix_hint": "Compare client_id with the generated callback and restore its original value.",
+      "source_level": "ecosystem_reference",
+      "doc": "https://gist.github.com/HenrryCardenasM/43b7151856ee6f9e62f44f04c795f5fb"
+    },
+    {
+      "name": "video_id",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "integer"
+      },
+      "description": "The reference callback uses decimal digits for video_id. No fixed length is assumed.",
+      "fix_hint": "Compare video_id with the generated callback and restore its original value.",
+      "source_level": "ecosystem_reference",
+      "doc": "https://gist.github.com/HenrryCardenasM/43b7151856ee6f9e62f44f04c795f5fb"
+    },
+    {
+      "name": "channel_id",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "integer"
+      },
+      "description": "The reference callback uses decimal digits for channel_id. No fixed length is assumed.",
+      "fix_hint": "Compare channel_id with the generated callback and restore its original value.",
+      "source_level": "ecosystem_reference",
+      "doc": "https://gist.github.com/HenrryCardenasM/43b7151856ee6f9e62f44f04c795f5fb"
+    },
+    {
+      "name": "publisher_id",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "integer"
+      },
+      "description": "The reference callback uses decimal digits for publisher_id. No fixed length is assumed.",
+      "fix_hint": "Compare publisher_id with the generated callback and restore its original value.",
+      "source_level": "ecosystem_reference",
+      "doc": "https://gist.github.com/HenrryCardenasM/43b7151856ee6f9e62f44f04c795f5fb"
+    },
+    {
+      "name": "placement_tag_id",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "integer"
+      },
+      "description": "The reference callback uses decimal digits for placement_tag_id. No fixed length is assumed.",
+      "fix_hint": "Compare placement_tag_id with the generated callback and restore its original value.",
+      "source_level": "ecosystem_reference",
+      "doc": "https://gist.github.com/HenrryCardenasM/43b7151856ee6f9e62f44f04c795f5fb"
+    },
+    {
+      "name": "project_hash",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "non_empty"
+      },
+      "description": "The reference callback carries a populated project_hash value. Its contents remain opaque.",
+      "fix_hint": "Compare project_hash with the generated callback and restore its original value.",
+      "source_level": "ecosystem_reference",
+      "doc": "https://gist.github.com/HenrryCardenasM/43b7151856ee6f9e62f44f04c795f5fb"
+    },
+    {
+      "name": "placement_hash",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "non_empty"
+      },
+      "description": "The reference callback carries a populated placement_hash value. Its contents remain opaque.",
+      "fix_hint": "Compare placement_hash with the generated callback and restore its original value.",
+      "source_level": "ecosystem_reference",
+      "doc": "https://gist.github.com/HenrryCardenasM/43b7151856ee6f9e62f44f04c795f5fb"
+    }
+  ],
+  "rules": [
+    {
+      "code": "vendor.innovid-video-progress.event_value.repeated",
+      "kind": "max_occurrences",
+      "param": "event_value",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns event_value once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the event_value assignments with the generated tag before removing a duplicate.",
+      "source_level": "ecosystem_reference",
+      "doc": "https://gist.github.com/HenrryCardenasM/43b7151856ee6f9e62f44f04c795f5fb"
     }
   ]
 }

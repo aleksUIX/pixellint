@@ -1,0 +1,156 @@
+{
+  "id": "vendor/extreme-reach-error",
+  "display_name": "Extreme Reach error tracker",
+  "vendor": "extremereach",
+  "description": "Check generated video identifiers and the VAST error slot in subid2.",
+  "source_level": "ecosystem_reference",
+  "docs": "https://gist.github.com/HenrryCardenasM/e82467d1f132e4894252c8edade5db7f",
+  "match": {
+    "hosts": [
+      "beacons.extremereach.io"
+    ],
+    "paths": [
+      "/error"
+    ],
+    "query_params_any": [
+      "session_id"
+    ]
+  },
+  "params": [
+    {
+      "name": "cid",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "integer"
+      },
+      "description": "The reference callback uses decimal digits for cid. No fixed length is assumed.",
+      "fix_hint": "Compare cid with the generated callback and restore its original value."
+    },
+    {
+      "name": "creative_id",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "integer"
+      },
+      "description": "The reference callback uses decimal digits for creative_id. No fixed length is assumed.",
+      "fix_hint": "Compare creative_id with the generated callback and restore its original value."
+    },
+    {
+      "name": "line_item",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "integer"
+      },
+      "description": "The reference callback uses decimal digits for line_item. No fixed length is assumed.",
+      "fix_hint": "Compare line_item with the generated callback and restore its original value."
+    },
+    {
+      "name": "companion_id",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "integer"
+      },
+      "description": "The reference callback uses decimal digits for companion_id. No fixed length is assumed.",
+      "fix_hint": "Compare companion_id with the generated callback and restore its original value."
+    },
+    {
+      "name": "er_ts",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "integer"
+      },
+      "description": "The reference callback uses decimal digits for er_ts. No fixed length is assumed.",
+      "fix_hint": "Compare er_ts with the generated callback and restore its original value."
+    },
+    {
+      "name": "session_id",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "non_empty"
+      },
+      "description": "The reference callback carries a populated session_id value. Its contents remain opaque.",
+      "fix_hint": "Compare session_id with the generated callback and restore its original value."
+    },
+    {
+      "name": "subid2",
+      "requirement": "recommended",
+      "severity": "warning",
+      "format": {
+        "kind": "vast_error_code"
+      },
+      "description": "The VAST error template places [ERRORCODE] in subid2. A player supplies the three-digit error code.",
+      "fix_hint": "Preserve [ERRORCODE] in the template and use the actual player code in a fired request."
+    }
+  ],
+  "rules": [
+    {
+      "code": "vendor.extreme-reach-error.session_id.repeated",
+      "kind": "max_occurrences",
+      "param": "session_id",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns session_id once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the session_id assignments with the generated tag before removing a duplicate."
+    },
+    {
+      "code": "vendor.extreme-reach-error.cid.repeated",
+      "kind": "max_occurrences",
+      "param": "cid",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns cid once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the cid assignments with the generated tag before removing a duplicate."
+    },
+    {
+      "code": "vendor.extreme-reach-error.creative_id.repeated",
+      "kind": "max_occurrences",
+      "param": "creative_id",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns creative_id once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the creative_id assignments with the generated tag before removing a duplicate."
+    },
+    {
+      "code": "vendor.extreme-reach-error.line_item.repeated",
+      "kind": "max_occurrences",
+      "param": "line_item",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns line_item once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the line_item assignments with the generated tag before removing a duplicate."
+    },
+    {
+      "code": "vendor.extreme-reach-error.companion_id.repeated",
+      "kind": "max_occurrences",
+      "param": "companion_id",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns companion_id once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the companion_id assignments with the generated tag before removing a duplicate."
+    },
+    {
+      "code": "vendor.extreme-reach-error.er_ts.repeated",
+      "kind": "max_occurrences",
+      "param": "er_ts",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns er_ts once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the er_ts assignments with the generated tag before removing a duplicate."
+    },
+    {
+      "code": "vendor.extreme-reach-error.subid2.repeated",
+      "kind": "max_occurrences",
+      "param": "subid2",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns subid2 once. Repeated assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the subid2 assignments with the generated tag before removing a duplicate."
+    }
+  ]
+}
