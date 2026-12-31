@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.63.0 - 2026-12-30
+
 - Add seven advisory packs covering PubMatic video and display callbacks, Extreme Reach duration and error trackers, Podscribe publisher pixels, Krux ad impressions and EDO Tugboat pixels.
 - Check duplicate fields on Google IMA interactions and Campaign Manager PCS views. Check supplied decimal fields and hashes on Innovid progress pixels.
 - Limit CM360 VAST event selection to the activity route so activity_ext no longer triggers a missing dc_oe error. Check supplied event fields and validate the player error code only for eid1=200015.
