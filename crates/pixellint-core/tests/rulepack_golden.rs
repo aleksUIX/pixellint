@@ -175,6 +175,7 @@ fn golden_corpus_matches_expected_findings() {
 fn auto_mode_matches_independent_plugin_supports_and_reports() {
     let engine = Engine::default();
     let core = CoreRulePack::default();
+    let observed = pixellint_core::ObservedVastRulePack::default();
     let mut packs: Vec<(&str, ManifestRulePack)> = BUILTIN_VENDOR_MANIFESTS
         .iter()
         .map(|(id, json)| {
@@ -314,6 +315,18 @@ fn auto_mode_matches_independent_plugin_supports_and_reports() {
                 }
             }
 
+            if !excluded.contains(pixellint_core::OBSERVED_VAST_ID)
+                && expected.iter().all(|report| report.plugin_id == "core")
+                && observed.supports(&request)
+            {
+                let mut report = observed.validate(&request);
+                let url = url::Url::parse(&request.artifact).unwrap();
+                report.detected_vendor = url
+                    .host_str()
+                    .and_then(|host| engine.directory().lookup_endpoint(host, url.path()))
+                    .map(|e| e.vendor.clone());
+                expected.push(report);
+            }
             let options = ValidationOptions {
                 only_rulepacks: Vec::new(),
                 except_rulepacks: case.except_rulepacks.clone(),
@@ -408,7 +421,8 @@ fn default_engine_registers_core_and_every_builtin_pack() {
     for (id, _) in BUILTIN_VENDOR_MANIFESTS {
         assert!(ids.contains(&(*id).to_string()), "`{id}` is not registered");
     }
-    assert_eq!(ids.len(), BUILTIN_VENDOR_MANIFESTS.len() + 1);
+    assert!(ids.iter().any(|id| id == pixellint_core::OBSERVED_VAST_ID));
+    assert_eq!(ids.len(), BUILTIN_VENDOR_MANIFESTS.len() + 2);
 }
 
 fn fixture_root() -> PathBuf {

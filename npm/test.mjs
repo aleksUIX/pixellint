@@ -80,7 +80,7 @@ assert.ok(invalidMethod.reports.flatMap(report => report.violations).some(findin
 const malformedCapture = validate(JSON.stringify({ url: captured.url, method: "POST" }), { kind: "request" });
 assert.deepEqual(malformedCapture.reports.flatMap(report => report.violations.map(finding => finding.code)), ["core.request.invalid_envelope"]);
 
-assert.equal(rulepacks().filter((pack) => pack.id.startsWith("vendor/")).length, 247, "every shipped vendor pack should be listed");
+assert.equal(rulepacks().filter((pack) => pack.id.startsWith("vendor/")).length, 248, "every shipped vendor pack should be listed");
 assert.ok(vendors().length >= 80, "the vendor directory should be present");
 assert.equal(vendorForHost("pixel.mathtag.com")?.vendor, "mediamath");
 assert.equal(vendorForHost("nobody.example"), null);
@@ -88,6 +88,16 @@ assert.equal(vendorForHost("nobody.example"), null);
 // Both npm entry points must use the refreshed engine for live VAST findings.
 const cjs = createRequire(import.meta.url)("./index.cjs");
 for (const entry of [{ validate, validateMany, vendorForHost }, cjs]) {
+  const tracker = "https://ad-events.flashtalking.com/ft.stat?1;2;3;4;5;6;sample;event;9";
+  const observed = entry.validate(tracker.replace(";3;", ";;"), {kind:"vast"});
+  assert.deepEqual(observed.coverage.vendor_rulepacks, ["vendor/observed-vast"]);
+  const [advice] = observed.reports.find(r => r.plugin_id === "vendor/observed-vast").violations;
+  assert.equal(advice.severity, "warning");
+  assert.equal(advice.code, "vendor.observed-vast.tuple.empty");
+  assert.equal(advice.source.level, "heuristic");
+  assert.deepEqual(entry.validate(tracker).coverage.vendor_rulepacks, []);
+  assert.deepEqual(entry.validate(tracker, {kind:"vast"}).reports.flatMap(r=>r.violations), []);
+
   // Indexed affiliate fields and optional product mappings retain their own scope.
   for (const [artifact, code] of [
     ["https://www.emjcd.com/u?CID=123&TYPE=456&OID=synthetic&METHOD=S2S&CJEVENT=abc123&ITEM1=sku&AMT2=1&QTY1=1", "vendor.cj.items_incomplete"],

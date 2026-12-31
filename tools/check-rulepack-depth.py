@@ -28,7 +28,7 @@ def main():
     entries = {entry["id"]: entry for entry in review["packs"]}
     if len(entries) != len(review["packs"]):
         raise SystemExit("Duplicate pack reviews.")
-    shipped = {}
+    shipped = {"vendor/observed-vast": ROOT / "crates/pixellint-core/rulepacks/observed-vast.json"}
     for path in sorted((ROOT / "crates/pixellint-core/rulepacks/vendor").glob("*.json")):
         manifest = json.loads(path.read_text())
         shipped[manifest["id"]] = path

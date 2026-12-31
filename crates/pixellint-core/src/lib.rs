@@ -33,6 +33,8 @@ mod javascript_date;
 mod json;
 pub mod manifest;
 mod multipart;
+mod observed_vast;
+pub use observed_vast::{OBSERVED_VAST_ID, ObservedVastRulePack};
 mod path_items;
 mod php_query;
 mod prepare;
@@ -1391,6 +1393,7 @@ impl Default for Engine {
         let mut engine = Self::new();
         engine.set_directory(VendorDirectory::builtin());
         engine.insert_plugin(CoreRulePack::default());
+        engine.insert_plugin(ObservedVastRulePack::default());
 
         for (id, json) in BUILTIN_VENDOR_MANIFESTS {
             let pack = ManifestRulePack::from_json(json).unwrap_or_else(|error| {
@@ -1505,7 +1508,16 @@ impl Engine {
             return self.validate_http_json_at(request, options, reference_time_unix_seconds);
         }
         let mut prepared = PreparedArtifact::from_request_at(request, reference_time_unix_seconds);
-        let plugins = self.select_plugins(&prepared, options)?;
+        let mut plugins = self.select_plugins(&prepared, options)?;
+        // A concrete endpoint pack or a custom contract takes precedence.
+        if plugins.iter().any(|p| p.metadata().id == OBSERVED_VAST_ID)
+            && plugins.iter().any(|p| {
+                !matches!(p.metadata().id.as_str(), "core" | OBSERVED_VAST_ID)
+                    && p.supports_prepared(&prepared)
+            })
+        {
+            plugins.retain(|p| p.metadata().id != OBSERVED_VAST_ID);
+        }
         for plugin in &plugins {
             plugin.prepare_vendor_context(&mut prepared);
         }
@@ -1528,6 +1540,17 @@ impl Engine {
                 }
             })
             .collect();
+
+        if let Some(report) = reports.iter_mut().find(|r| r.plugin_id == OBSERVED_VAST_ID)
+            && vendor_rulepacks.iter().any(|id| id == OBSERVED_VAST_ID)
+            && let Some(url) = prepared.url()
+            && let Some(host) = url.host.as_deref()
+        {
+            report.detected_vendor = self
+                .directory
+                .lookup_endpoint(host, &url.path)
+                .map(|v| v.vendor.clone());
+        }
 
         // Vendor contracts cannot inspect an unparsed document. Syntax remains
         // an input invariant even when the caller selects only vendor packs.

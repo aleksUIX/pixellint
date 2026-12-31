@@ -589,6 +589,9 @@ fn print_reports(reports: &[pixellint_core::ValidationReport]) -> (usize, usize,
             None => println!("rulepack: {}", report.plugin_id),
         }
 
+        if report.plugin_id == pixellint_core::OBSERVED_VAST_ID {
+            println!("  Heuristic VAST checks only. Vendor requirements remain unverified.");
+        }
         if report.violations.is_empty() {
             println!("  ok");
             continue;

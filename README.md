@@ -334,6 +334,11 @@ Validation results also expose `coverage.status`: `vendor_checked`,
 the evaluated endpoint pack IDs. Display coverage alongside findings. An
 error-free core-only result does not establish vendor validation.
 
+For extracted VAST trackers, count `vendor/observed-vast` in
+`coverage.vendor_rulepacks` separately. This [heuristic fallback](docs/OBSERVED_VAST.md)
+compares callback structure with observed examples. A match can occur
+without vendor attribution. Disable it with `--except vendor/observed-vast`.
+
 ```bash
 pixellint list-vendors
 pixellint list-vendors --json

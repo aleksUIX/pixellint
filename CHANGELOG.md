@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a VAST-only fallback for observed callback formats. Findings are heuristic warnings. Report `vendor/observed-vast` separately in coverage metrics or disable it with `--except vendor/observed-vast`.
+
 - Add advisory checks for RTB House impression tokens, Google Ads PCS views and non-live interactions, The Trade Desk video events, DoubleVerify VAST actions, and Innovid and Beeswax VAST error callbacks.
 - Flag literal amp;cn and amp;et keys in extracted FreeWheel VAST trackers. Keep VAST-only packs out of HTTP captures.
 - Warn when a Nativo native event supplies ntv_fl without a populated ntv_ui.

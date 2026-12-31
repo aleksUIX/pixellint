@@ -37,6 +37,11 @@ endpoint packs, including custom packs without vendor metadata. Each document,
 session or HAR artifact has the same field. `isOk(result)` still means no error
 findings, so show coverage alongside it when reporting validation results.
 
+For VAST trackers, use
+`result.coverage.vendor_rulepacks.includes("vendor/observed-vast")`
+to report heuristic coverage separately, even when no findings appear.
+The heuristic checks callback structure and cannot confirm vendor acceptance.
+
 Every finding carries a stable `code`, a `severity`, a `fix_hint`, the byte
 range it applies to, and the document it came from:
 

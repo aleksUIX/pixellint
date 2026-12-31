@@ -274,6 +274,7 @@ fn list_rulepacks_reports_every_builtin_pack() {
     assert_eq!(code, 0);
 
     assert!(stdout.contains("core"), "{stdout}");
+    assert!(stdout.contains(pixellint_core::OBSERVED_VAST_ID));
     for (id, _) in pixellint_core::BUILTIN_VENDOR_MANIFESTS {
         assert!(stdout.contains(id), "missing {id} in {stdout}");
     }
@@ -283,7 +284,7 @@ fn list_rulepacks_reports_every_builtin_pack() {
     let packs: serde_json::Value = serde_json::from_str(&stdout).expect("parse json");
     assert_eq!(
         packs.as_array().expect("array").len(),
-        pixellint_core::BUILTIN_VENDOR_MANIFESTS.len() + 1
+        pixellint_core::BUILTIN_VENDOR_MANIFESTS.len() + 2
     );
 }
 

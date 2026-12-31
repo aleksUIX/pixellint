@@ -68,7 +68,8 @@ def generate():
         if profile['owner_plugin_id'] not in pack_ids:
             raise SystemExit('Session profile owner is absent from the vendor inventory.')
     lines = [START, "", "## The vendor inventory records implemented contracts.", "",
-             f"This generated inventory covers {len(packs)} shipped vendor packs. "
+             f"This generated inventory covers {len(packs)} vendor manifests and the "
+             "[observed VAST heuristic pack](OBSERVED_VAST.md). "
              "It does not certify complete vendor specification coverage. "
              "The per-pack source review and remaining requirements are recorded in "
              "[RULEPACK_DEPTH_AUDIT.json](RULEPACK_DEPTH_AUDIT.json).", "",
