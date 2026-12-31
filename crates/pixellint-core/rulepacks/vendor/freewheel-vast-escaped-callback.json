@@ -2,14 +2,27 @@
   "id": "vendor/freewheel-vast-escaped-callback",
   "vendor": "freewheel",
   "display_name": "FreeWheel VAST callback escaping",
-  "description": "Warns when an escaped ampersand survives in a FreeWheel VAST callback and changes an event field's query key.",
+  "description": "Find escaped event and identifier keys in extracted FreeWheel VAST URLs. If an event key already reports the escaping issue, suppress extra identifier warnings.",
   "source_level": "ecosystem_reference",
   "docs": "https://mssl.fwmrm.net/libs/adm/6.55.0/AdManager.js",
   "match": {
-    "host_suffixes": ["v.fwmrm.net"],
-    "paths": ["/ad/l/1"],
-    "query_params_any": ["amp;cn", "amp;et"],
-    "artifact_kinds": ["vast"]
+    "host_suffixes": [
+      "v.fwmrm.net"
+    ],
+    "paths": [
+      "/ad/l/1"
+    ],
+    "query_params_any": [
+      "amp;cn",
+      "amp;et",
+      "amp;s",
+      "amp;adid",
+      "amp;reid",
+      "amp;arid"
+    ],
+    "artifact_kinds": [
+      "vast"
+    ]
   },
   "params": [
     {
@@ -27,6 +40,103 @@
       "description": "A literal amp; prefix changes the FreeWheel event-type key from et to amp;et.",
       "fix_hint": "Use an unescaped ampersand separator inside CDATA or escape it once as &amp; in XML text.",
       "doc": "https://www.w3.org/TR/xml/#sec-cdata-sect"
+    },
+    {
+      "name": "amp;s",
+      "requirement": "forbidden",
+      "severity": "warning",
+      "condition": {
+        "kind": "not",
+        "condition": {
+          "kind": "any",
+          "conditions": [
+            {
+              "kind": "exists",
+              "param": "amp;cn"
+            },
+            {
+              "kind": "exists",
+              "param": "amp;et"
+            }
+          ]
+        }
+      },
+      "description": "The escaped separator changes the FreeWheel s key to amp;s.",
+      "fix_hint": "Check the XML boundary. Inside CDATA use a literal ampersand. In XML text escape the separator once.",
+      "doc": "https://gist.github.com/the-davidtran/6bee2eaf050e484730924f0755abb25d"
+    },
+    {
+      "name": "amp;adid",
+      "requirement": "forbidden",
+      "severity": "warning",
+      "condition": {
+        "kind": "not",
+        "condition": {
+          "kind": "any",
+          "conditions": [
+            {
+              "kind": "exists",
+              "param": "amp;cn"
+            },
+            {
+              "kind": "exists",
+              "param": "amp;et"
+            }
+          ]
+        }
+      },
+      "description": "The escaped separator changes the FreeWheel adid key to amp;adid.",
+      "fix_hint": "Check the XML boundary. Inside CDATA use a literal ampersand. In XML text escape the separator once.",
+      "doc": "https://gist.github.com/the-davidtran/6bee2eaf050e484730924f0755abb25d"
+    },
+    {
+      "name": "amp;reid",
+      "requirement": "forbidden",
+      "severity": "warning",
+      "condition": {
+        "kind": "not",
+        "condition": {
+          "kind": "any",
+          "conditions": [
+            {
+              "kind": "exists",
+              "param": "amp;cn"
+            },
+            {
+              "kind": "exists",
+              "param": "amp;et"
+            }
+          ]
+        }
+      },
+      "description": "The escaped separator changes the FreeWheel reid key to amp;reid.",
+      "fix_hint": "Check the XML boundary. Inside CDATA use a literal ampersand. In XML text escape the separator once.",
+      "doc": "https://gist.github.com/the-davidtran/6bee2eaf050e484730924f0755abb25d"
+    },
+    {
+      "name": "amp;arid",
+      "requirement": "forbidden",
+      "severity": "warning",
+      "condition": {
+        "kind": "not",
+        "condition": {
+          "kind": "any",
+          "conditions": [
+            {
+              "kind": "exists",
+              "param": "amp;cn"
+            },
+            {
+              "kind": "exists",
+              "param": "amp;et"
+            }
+          ]
+        }
+      },
+      "description": "The escaped separator changes the FreeWheel arid key to amp;arid.",
+      "fix_hint": "Check the XML boundary. Inside CDATA use a literal ampersand. In XML text escape the separator once.",
+      "doc": "https://gist.github.com/the-davidtran/6bee2eaf050e484730924f0755abb25d"
     }
-  ]
+  ],
+  "rules": []
 }

@@ -4,11 +4,20 @@
   "display_name": "Nativo event pixel",
   "source_level": "official_template",
   "docs": "https://support.nativo.com/en/articles/11995686-ad-serving-response",
-  "description": "Template advisories for jadserve.postrelease.com/trk.gif with Nativo event-pixel fields. Checks blank generated values and the completeness of the published native response shape when ntv_fl is present. The VAST variant can omit ntv_fl. Generated values remain opaque.",
+  "description": "Check generated fields and native event assignments when ntv_fl is present. VAST pixels without ntv_fl keep their own event and ord formats.",
   "match": {
-    "hosts": ["jadserve.postrelease.com"],
-    "paths": ["/trk.gif"],
-    "query_params_any": ["ntv_at", "ntv_a", "ntv_fl", "ntv_ht"]
+    "hosts": [
+      "jadserve.postrelease.com"
+    ],
+    "paths": [
+      "/trk.gif"
+    ],
+    "query_params_any": [
+      "ntv_at",
+      "ntv_a",
+      "ntv_fl",
+      "ntv_ht"
+    ]
   },
   "params": [
     {
@@ -43,15 +52,24 @@
       "name": "ntv_ui",
       "requirement": "optional",
       "severity": "warning",
-      "condition": {"kind": "exists", "param": "ntv_fl"},
+      "condition": {
+        "kind": "exists",
+        "param": "ntv_fl"
+      },
       "description": "The published native response carries a generated ntv_ui value alongside ntv_fl.",
       "fix_hint": "Restore the original ntv_ui value from the Nativo native response."
     },
     {
       "name": "ord",
       "requirement": "optional",
-      "allow_empty": true,
-      "description": "The published native response includes ord with both positive and negative examples. Accept other supplied values and macros."
+      "allow_empty": false,
+      "description": "The native response includes a populated ord. Signed values and placeholders are accepted.",
+      "condition": {
+        "kind": "exists",
+        "param": "ntv_fl"
+      },
+      "severity": "warning",
+      "fix_hint": "Restore ord from the original native event pixel."
     }
   ],
   "rules": [
@@ -59,10 +77,59 @@
       "code": "vendor.nativo-event-pixel.native_template_incomplete",
       "kind": "required_with",
       "when": "ntv_fl",
-      "requires": ["ntv_at", "ntv_a", "ntv_ht", "ntv_ui", "ord"],
+      "requires": [
+        "ntv_at",
+        "ntv_a",
+        "ntv_ht",
+        "ntv_ui",
+        "ord"
+      ],
       "severity": "warning",
       "message": "The published native event pixel includes ntv_at, ntv_a, ntv_ht, ntv_ui and ord alongside ntv_fl.",
       "fix_hint": "Compare the URL with the original Nativo ad-serving response."
+    },
+    {
+      "code": "vendor.nativo-event-pixel.native_event_number",
+      "kind": "format",
+      "condition": {
+        "kind": "exists",
+        "param": "ntv_fl"
+      },
+      "param": "ntv_at",
+      "format": {
+        "kind": "integer"
+      },
+      "severity": "warning",
+      "message": "Native event pixels in the published response use decimal digits for ntv_at.",
+      "fix_hint": "Restore the numeric event from the matching Nativo native tracker."
+    },
+    {
+      "code": "vendor.nativo-event-pixel.ntv_at.repeated",
+      "kind": "max_occurrences",
+      "param": "ntv_at",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns ntv_at once. Multiple assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the ntv_at assignments with the original callback and keep the intended one.",
+      "doc": "https://support.nativo.com/en/articles/11995686-ad-serving-response",
+      "condition": {
+        "kind": "exists",
+        "param": "ntv_fl"
+      }
+    },
+    {
+      "code": "vendor.nativo-event-pixel.ord.repeated",
+      "kind": "max_occurrences",
+      "param": "ord",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns ord once. Multiple assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the ord assignments with the original callback and keep the intended one.",
+      "doc": "https://support.nativo.com/en/articles/11995686-ad-serving-response",
+      "condition": {
+        "kind": "exists",
+        "param": "ntv_fl"
+      }
     }
   ]
 }

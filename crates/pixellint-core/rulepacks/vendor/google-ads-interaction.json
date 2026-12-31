@@ -4,7 +4,7 @@
   "vendor": "google",
   "source_level": "ecosystem_reference",
   "docs": "https://data.tweasel.org/data/requests?_next=174678%2Cinformed-consent%2C174678&_sort=id&dataset=informed-consent&scheme=https",
-  "description": "Observed Google Ads interaction callbacks include ai, sigh and label. Only the exact interaction path with ai or sigh selects these advisories.",
+  "description": "Check ai, sigh and label and flag blank or repeated ad_mt and cid values when supplied on non-live Google Ads interactions.",
   "match": {
     "hosts": [
       "googleads.g.doubleclick.net"
@@ -47,6 +47,28 @@
       "severity": "warning",
       "description": "The samples carry a nonempty label. Additional event names are allowed.",
       "fix_hint": "Compare the final URL with the generated tag. Preserve the original label value."
+    },
+    {
+      "name": "ad_mt",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "non_empty"
+      },
+      "description": "The observed interaction includes a populated ad_mt value or a player placeholder. Its units remain unspecified.",
+      "fix_hint": "Restore ad_mt from the generated callback if it was present.",
+      "doc": "https://urlscan.io/result/01a21614-1758-71dc-87b9-7a8516406f3e"
+    },
+    {
+      "name": "cid",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "non_empty"
+      },
+      "description": "When supplied, the reference interaction carries an opaque cid value.",
+      "fix_hint": "Restore cid from the generated callback if it was present.",
+      "doc": "https://urlscan.io/result/01a21614-1758-71dc-87b9-7a8516406f3e"
     }
   ],
   "rules": [
@@ -76,6 +98,26 @@
       "severity": "warning",
       "message": "The reference URLs carry one label field. A repeated assignment is ambiguous.",
       "fix_hint": "Compare each occurrence with the original tag before changing the URL."
+    },
+    {
+      "code": "vendor.google-ads-interaction.ad_mt.repeated",
+      "kind": "max_occurrences",
+      "param": "ad_mt",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns ad_mt once. Multiple assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the ad_mt assignments with the original callback and keep the intended one.",
+      "doc": "https://urlscan.io/result/01a21614-1758-71dc-87b9-7a8516406f3e"
+    },
+    {
+      "code": "vendor.google-ads-interaction.cid.repeated",
+      "kind": "max_occurrences",
+      "param": "cid",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns cid once. Multiple assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the cid assignments with the original callback and keep the intended one.",
+      "doc": "https://urlscan.io/result/01a21614-1758-71dc-87b9-7a8516406f3e"
     }
   ]
 }

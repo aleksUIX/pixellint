@@ -19,6 +19,9 @@ struct Profile {
     text: Vec<String>,
     #[serde(default)]
     digits: Vec<String>,
+    // Check these fields only after the original profile has matched.
+    #[serde(default)]
+    extra_digits: Vec<String>,
     tuple: Option<Tuple>,
 }
 
@@ -292,7 +295,13 @@ impl ValidatorPlugin for ObservedVastRulePack {
             }
         }
         let params = prepared.params(ParamStyle::Query);
-        for key in profile.text.iter().chain(&profile.digits) {
+        let text = profile.text.iter().map(|key| (key, false));
+        let numbers = profile
+            .digits
+            .iter()
+            .chain(&profile.extra_digits)
+            .map(|key| (key, true));
+        for (key, numeric) in text.chain(numbers) {
             let mut values = params.iter().filter(|p| p.name == *key);
             let Some(first) = values.next() else { continue };
             if values.next().is_some() {
@@ -300,7 +309,7 @@ impl ValidatorPlugin for ObservedVastRulePack {
             }
             if first.value.trim().is_empty() {
                 warn(&mut report, "query.empty", key, "is usually populated");
-            } else if profile.digits.contains(key)
+            } else if numeric
                 && !decimal(&first.value)
                 && detect_macro_spans(&first.value).is_empty()
             {

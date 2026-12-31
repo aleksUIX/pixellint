@@ -4,7 +4,7 @@
   "vendor": "rtbhouse",
   "source_level": "ecosystem_reference",
   "docs": "https://whogetsmydata.com/website/emucr.com",
-  "description": "The observed Amsterdam impression URLs carry one opaque tk parameter. Check only tagged requests for empty or repeated tokens.",
+  "description": "Check tagged Amsterdam impression URLs for an empty, whitespace-only or repeated tk value. No token alphabet is assumed.",
   "match": {
     "hosts": [
       "ams.creativecdn.com"
@@ -21,11 +21,13 @@
       "name": "tk",
       "requirement": "optional",
       "format": {
-        "kind": "non_empty"
+        "kind": "regex",
+        "pattern": "\\S"
       },
       "severity": "warning",
-      "description": "The observed impression tag contains a populated tk value. Its contents are opaque.",
-      "fix_hint": "Compare the final URL with the generated tag. Preserve the original tk value."
+      "description": "The impression token must contain something besides whitespace. Its contents remain opaque.",
+      "fix_hint": "Compare the final URL with the generated tag. Preserve the original tk value.",
+      "doc": "https://whogetsmydata.com/scan/142728"
     }
   ],
   "rules": [

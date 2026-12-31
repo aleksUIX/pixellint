@@ -4,7 +4,7 @@
   "vendor": "google",
   "source_level": "ecosystem_reference",
   "docs": "https://urlscan.io/result/01a09c8b-9bc6-76dc-8346-2e3bc0099538/",
-  "description": "Observed pagead2 PCS views with uach_m or urlfix carry populated xai and sig fields. The check leaves sai and adurl open.",
+  "description": "Inspect xai and sig, duplicate marker keys and a supplied urlfix on pagead2 PCS views. Leave sai, adurl and client hints open.",
   "match": {
     "hosts": [
       "pagead2.googlesyndication.com"
@@ -37,6 +37,29 @@
       "severity": "warning",
       "description": "The reference views include a nonempty sig value. The check only inspects field presence and multiplicity.",
       "fix_hint": "Compare the final URL with the generated tag. Preserve the original sig value."
+    },
+    {
+      "name": "urlfix",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "integer"
+      },
+      "description": "The reference view uses decimal digits for urlfix. Additional numeric values remain open.",
+      "fix_hint": "Restore urlfix from the generated callback if it was present.",
+      "doc": "https://urlscan.io/result/01a22cfb-7b16-75f4-b1e2-a1cf4020ca3d"
+    },
+    {
+      "name": "uach_m",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "non_empty"
+      },
+      "description": "The reference uses one uach_m slot. Its value may depend on runtime data.",
+      "fix_hint": "Restore uach_m from the generated callback if it was present.",
+      "doc": "https://urlscan.io/result/01a22cfb-7b16-75f4-b1e2-a1cf4020ca3d",
+      "allow_empty": true
     }
   ],
   "rules": [
@@ -57,6 +80,26 @@
       "severity": "warning",
       "message": "The reference URLs carry one sig field. A repeated assignment is ambiguous.",
       "fix_hint": "Compare each occurrence with the original tag before changing the URL."
+    },
+    {
+      "code": "vendor.google-ads-pcs-view.uach_m.repeated",
+      "kind": "max_occurrences",
+      "param": "uach_m",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns uach_m once. Multiple assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the uach_m assignments with the original callback and keep the intended one.",
+      "doc": "https://urlscan.io/result/01a22cfb-7b16-75f4-b1e2-a1cf4020ca3d"
+    },
+    {
+      "code": "vendor.google-ads-pcs-view.urlfix.repeated",
+      "kind": "max_occurrences",
+      "param": "urlfix",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns urlfix once. Multiple assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the urlfix assignments with the original callback and keep the intended one.",
+      "doc": "https://urlscan.io/result/01a22cfb-7b16-75f4-b1e2-a1cf4020ca3d"
     }
   ]
 }

@@ -55,7 +55,7 @@ URL-safe payload after a short prefix and a dot. These selectors intentionally
 leave unrelated variants outside the profile. An unfamiliar shape can go
 unmatched. A path format warning uses `vendor.observed-vast.path.format`.
 
-For query checks, at least two distinct listed keys must be present, or the
+For query checks, at least two distinct text or decimal selector keys must be present, or the
 sole key in a one-field profile. Named IAS payloads require `a` and at
 least one numeric entity identifier. The Amazon DoubleVerify telemetry
 profile uses both `tid` and `el`. Text and decimal fields are checked only
@@ -64,6 +64,15 @@ value is checked for emptiness or unexpected nondecimal text. The repeated
 Aniview `d9` field is deliberately excluded. Unrecognized keys stay open.
 The corresponding code suffixes are `query.empty`, `query.repeated` and
 `query.digits`.
+
+Fields in `extra_digits` never contribute to selection. Once selected,
+Extreme Reach callbacks check a supplied `companion_id` and Smartclip count
+callbacks check `net` and `plgid`. Public examples show decimal values for
+[Extreme Reach companion identifiers](https://gist.github.com/priyadp22/ef46117f8f2eba7636fcaa15b6a4042c),
+[Smartclip net](https://whogetsmydata.com/website/lonelyplanet.es) and
+[Smartclip plgid](https://whogetsmydata.com/website/raiplaysound.it).
+These patterns remain heuristic. Leave `percent` open because duration
+callbacks include several value formats.
 
 Positional queries require at least five semicolon-delimited slots with two
 initial decimal values. Flashtalking and Innovid ft.stat samples had nine

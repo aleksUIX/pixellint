@@ -2,22 +2,121 @@
   "id": "vendor/doubleverify-vast-event",
   "vendor": "doubleverify",
   "display_name": "DoubleVerify VAST event callback",
-  "description": "Advisory check for the event action on the direct DoubleVerify callback with the VAST event category.",
+  "description": "Check direct DoubleVerify VAST callbacks for repeated event fields and blank identifiers. Both ctx and tid may appear together.",
   "source_level": "ecosystem_reference",
   "docs": "https://cdn.dv.tech/vpaid/1.3.1/vpaid-transformer-no-csw.js",
   "match": {
-    "hosts": ["vtrk.dv.tech"],
-    "paths": ["/"],
-    "query_params_values": [{"name": "ec", "values": ["vast"]}]
+    "hosts": [
+      "vtrk.dv.tech"
+    ],
+    "paths": [
+      "/"
+    ],
+    "query_params_values": [
+      {
+        "name": "ec",
+        "values": [
+          "vast"
+        ]
+      }
+    ]
   },
   "params": [
     {
       "name": "ea",
       "requirement": "recommended",
       "severity": "warning",
-      "format": {"kind": "non_empty"},
+      "format": {
+        "kind": "non_empty"
+      },
       "description": "The DoubleVerify callback builder expects an event action. Generated VAST examples supply one for impression, click and error. Keep the original action value.",
       "fix_hint": "Restore the ea value from the original DoubleVerify callback."
+    },
+    {
+      "name": "ec",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "non_empty"
+      },
+      "description": "The event category selects the VAST callback.",
+      "fix_hint": "Restore ec from the generated callback if it was present.",
+      "doc": "https://cdn.dv.tech/vpaid/1.3.1/vpaid-transformer-no-csw.js"
+    },
+    {
+      "name": "ctx",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "non_empty"
+      },
+      "description": "A supplied context identifier should be populated. Direct VAST tags can also carry tid.",
+      "fix_hint": "Restore ctx from the generated callback if it was present.",
+      "doc": "https://cdn.dv.tech/vpaid/1.3.1/vpaid-transformer-no-csw.js"
+    },
+    {
+      "name": "tid",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "non_empty"
+      },
+      "description": "Preserve the tracking identifier if present. The context identifier may accompany it.",
+      "fix_hint": "Restore tid from the generated callback if it was present.",
+      "doc": "https://cdn.dv.tech/vpaid/1.3.1/vpaid-transformer-no-csw.js"
+    },
+    {
+      "name": "cid",
+      "requirement": "optional",
+      "severity": "warning",
+      "format": {
+        "kind": "non_empty"
+      },
+      "description": "The generated event carries an opaque client identifier when available.",
+      "fix_hint": "Restore cid from the generated callback if it was present.",
+      "doc": "https://cdn.dv.tech/vpaid/1.3.1/vpaid-transformer-no-csw.js"
+    }
+  ],
+  "rules": [
+    {
+      "code": "vendor.doubleverify-vast-event.ea.repeated",
+      "kind": "max_occurrences",
+      "param": "ea",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns ea once. Multiple assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the ea assignments with the original callback and keep the intended one.",
+      "doc": "https://cdn.dv.tech/vpaid/1.3.1/vpaid-transformer-no-csw.js"
+    },
+    {
+      "code": "vendor.doubleverify-vast-event.ec.repeated",
+      "kind": "max_occurrences",
+      "param": "ec",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns ec once. Multiple assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the ec assignments with the original callback and keep the intended one.",
+      "doc": "https://cdn.dv.tech/vpaid/1.3.1/vpaid-transformer-no-csw.js"
+    },
+    {
+      "code": "vendor.doubleverify-vast-event.tid.repeated",
+      "kind": "max_occurrences",
+      "param": "tid",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns tid once. Multiple assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the tid assignments with the original callback and keep the intended one.",
+      "doc": "https://cdn.dv.tech/vpaid/1.3.1/vpaid-transformer-no-csw.js"
+    },
+    {
+      "code": "vendor.doubleverify-vast-event.cid.repeated",
+      "kind": "max_occurrences",
+      "param": "cid",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns cid once. Multiple assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the cid assignments with the original callback and keep the intended one.",
+      "doc": "https://cdn.dv.tech/vpaid/1.3.1/vpaid-transformer-no-csw.js"
     }
   ]
 }

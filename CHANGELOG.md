@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Check supplied Extreme Reach `companion_id` and Smartclip `net` and `plgid` values after a heuristic VAST match. These fields cannot select a profile.
+- Warn when Beeswax, Innovid or The Trade Desk error callbacks use another standard VAST macro in place of `[ERRORCODE]`. Check repeated event fields and optional Innovid identifiers.
+- Check DoubleVerify action and identifier assignments, Google Ads interaction and PCS marker fields, native Nativo event numbers and whitespace-only RTB House impression tokens. Keep optional fields optional.
+- Catch escaped FreeWheel identifier keys in extracted VAST URLs. Suppress those extra warnings when the callback already has escaped event keys.
+
 ## 0.61.1 - 2026-12-30
 
 - Add a VAST-only fallback with 183 profiles across 218 exact hosts. It runs when no selected endpoint contract applies. Findings are heuristic warnings. Report `vendor/observed-vast` separately in coverage metrics or disable it with `--except vendor/observed-vast`.

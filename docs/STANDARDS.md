@@ -3538,7 +3538,7 @@ Matcher: `{"hosts":["cnv.event.prod.bidr.io"],"paths":["/log/cnv"]}`.
 
 ## `vendor/beeswax-vast-error`
 
-Advisory checks for the opaque event token and VAST error code in the published Beeswax wrapper's error callback.
+Check the Beeswax wrapper for a single event token and a single error code. Preserve [ERRORCODE] until playback.
 
 Manifest: [source](../crates/pixellint-core/rulepacks/vendor/beeswax-vast-error.json).
 
@@ -3549,7 +3549,12 @@ Matcher: `{"hosts":["us-east-1.event.prod.bidr.io"],"paths":["/log/vasterror"]}`
 | Field | Requirement | Implemented checks | Authority |
 | --- | --- | --- | --- |
 | `error_event` | recommended | `{"severity":"warning","format":{"kind":"non_empty"}}` | [ecosystem_reference](https://gist.github.com/Screencore/a44264142e50d7f1de02422cdc4fc409) |
-| `error_code` | recommended | `{"severity":"warning","format":{"kind":"integer","min_digits":3,"max_digits":3}}` | [ecosystem_reference](https://github.com/InteractiveAdvertisingBureau/VAST4.x/blob/main/4.3.md#2362-media-player-details) |
+| `error_code` | recommended | `{"severity":"warning","format":{"kind":"vast_error_code"}}` | [ecosystem_reference](https://github.com/InteractiveAdvertisingBureau/VAST4.x/blob/main/4.3.md#2362-media-player-details) |
+
+| Rule | Assertion and condition | Severity | Authority |
+| --- | --- | --- | --- |
+| `vendor.beeswax-vast-error.error_code.repeated` | `{"kind":"max_occurrences","param":"error_code","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/Screencore/a44264142e50d7f1de02422cdc4fc409) |
+| `vendor.beeswax-vast-error.error_event.repeated` | `{"kind":"max_occurrences","param":"error_event","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/Screencore/a44264142e50d7f1de02422cdc4fc409) |
 
 ## `vendor/branch`
 
@@ -4787,7 +4792,7 @@ Matcher: `{"hosts":["tps.doubleverify.com","tpsc-video.doubleverify.com","tpsc-v
 
 ## `vendor/doubleverify-vast-event`
 
-Advisory check for the event action on the direct DoubleVerify callback with the VAST event category.
+Check direct DoubleVerify VAST callbacks for repeated event fields and blank identifiers. Both ctx and tid may appear together.
 
 Manifest: [source](../crates/pixellint-core/rulepacks/vendor/doubleverify-vast-event.json).
 
@@ -4798,6 +4803,17 @@ Matcher: `{"hosts":["vtrk.dv.tech"],"paths":["/"],"query_params_values":[{"name"
 | Field | Requirement | Implemented checks | Authority |
 | --- | --- | --- | --- |
 | `ea` | recommended | `{"severity":"warning","format":{"kind":"non_empty"}}` | [ecosystem_reference](https://cdn.dv.tech/vpaid/1.3.1/vpaid-transformer-no-csw.js) |
+| `ec` | optional | `{"severity":"warning","format":{"kind":"non_empty"}}` | [ecosystem_reference](https://cdn.dv.tech/vpaid/1.3.1/vpaid-transformer-no-csw.js) |
+| `ctx` | optional | `{"severity":"warning","format":{"kind":"non_empty"}}` | [ecosystem_reference](https://cdn.dv.tech/vpaid/1.3.1/vpaid-transformer-no-csw.js) |
+| `tid` | optional | `{"severity":"warning","format":{"kind":"non_empty"}}` | [ecosystem_reference](https://cdn.dv.tech/vpaid/1.3.1/vpaid-transformer-no-csw.js) |
+| `cid` | optional | `{"severity":"warning","format":{"kind":"non_empty"}}` | [ecosystem_reference](https://cdn.dv.tech/vpaid/1.3.1/vpaid-transformer-no-csw.js) |
+
+| Rule | Assertion and condition | Severity | Authority |
+| --- | --- | --- | --- |
+| `vendor.doubleverify-vast-event.ea.repeated` | `{"kind":"max_occurrences","param":"ea","max_occurrences":1}` | warning | [ecosystem_reference](https://cdn.dv.tech/vpaid/1.3.1/vpaid-transformer-no-csw.js) |
+| `vendor.doubleverify-vast-event.ec.repeated` | `{"kind":"max_occurrences","param":"ec","max_occurrences":1}` | warning | [ecosystem_reference](https://cdn.dv.tech/vpaid/1.3.1/vpaid-transformer-no-csw.js) |
+| `vendor.doubleverify-vast-event.tid.repeated` | `{"kind":"max_occurrences","param":"tid","max_occurrences":1}` | warning | [ecosystem_reference](https://cdn.dv.tech/vpaid/1.3.1/vpaid-transformer-no-csw.js) |
+| `vendor.doubleverify-vast-event.cid.repeated` | `{"kind":"max_occurrences","param":"cid","max_occurrences":1}` | warning | [ecosystem_reference](https://cdn.dv.tech/vpaid/1.3.1/vpaid-transformer-no-csw.js) |
 
 ## `vendor/doubleverify`
 
@@ -5107,11 +5123,11 @@ Matcher: `{"host_suffixes":["v.fwmrm.net"],"paths":["/ad/l/1"],"query_params_any
 
 ## `vendor/freewheel-vast-escaped-callback`
 
-Warns when an escaped ampersand survives in a FreeWheel VAST callback and changes an event field's query key.
+Find escaped event and identifier keys in extracted FreeWheel VAST URLs. If an event key already reports the escaping issue, suppress extra identifier warnings.
 
 Manifest: [source](../crates/pixellint-core/rulepacks/vendor/freewheel-vast-escaped-callback.json).
 
-Matcher: `{"host_suffixes":["v.fwmrm.net"],"paths":["/ad/l/1"],"query_params_any":["amp;cn","amp;et"],"artifact_kinds":["vast"]}`.
+Matcher: `{"host_suffixes":["v.fwmrm.net"],"paths":["/ad/l/1"],"query_params_any":["amp;cn","amp;et","amp;s","amp;adid","amp;reid","amp;arid"],"artifact_kinds":["vast"]}`.
 
 ### URL parameters
 
@@ -5119,6 +5135,10 @@ Matcher: `{"host_suffixes":["v.fwmrm.net"],"paths":["/ad/l/1"],"query_params_any
 | --- | --- | --- | --- |
 | `amp;cn` | forbidden | `{"severity":"warning"}` | [ecosystem_reference](https://www.w3.org/TR/xml/#sec-cdata-sect) |
 | `amp;et` | forbidden | `{"severity":"warning"}` | [ecosystem_reference](https://www.w3.org/TR/xml/#sec-cdata-sect) |
+| `amp;s` | forbidden | `{"severity":"warning","condition":{"kind":"not","condition":{"kind":"any","conditions":[{"kind":"exists","param":"amp;cn"},{"kind":"exists","param":"amp;et"}]}}}` | [ecosystem_reference](https://gist.github.com/the-davidtran/6bee2eaf050e484730924f0755abb25d) |
+| `amp;adid` | forbidden | `{"severity":"warning","condition":{"kind":"not","condition":{"kind":"any","conditions":[{"kind":"exists","param":"amp;cn"},{"kind":"exists","param":"amp;et"}]}}}` | [ecosystem_reference](https://gist.github.com/the-davidtran/6bee2eaf050e484730924f0755abb25d) |
+| `amp;reid` | forbidden | `{"severity":"warning","condition":{"kind":"not","condition":{"kind":"any","conditions":[{"kind":"exists","param":"amp;cn"},{"kind":"exists","param":"amp;et"}]}}}` | [ecosystem_reference](https://gist.github.com/the-davidtran/6bee2eaf050e484730924f0755abb25d) |
+| `amp;arid` | forbidden | `{"severity":"warning","condition":{"kind":"not","condition":{"kind":"any","conditions":[{"kind":"exists","param":"amp;cn"},{"kind":"exists","param":"amp;et"}]}}}` | [ecosystem_reference](https://gist.github.com/the-davidtran/6bee2eaf050e484730924f0755abb25d) |
 
 ## `vendor/freewheel`
 
@@ -5943,7 +5963,7 @@ Context: `{}`.
 
 ## `vendor/google-ads-interaction`
 
-Observed Google Ads interaction callbacks include ai, sigh and label. Only the exact interaction path with ai or sigh selects these advisories.
+Check ai, sigh and label and flag blank or repeated ad_mt and cid values when supplied on non-live Google Ads interactions.
 
 Manifest: [source](../crates/pixellint-core/rulepacks/vendor/google-ads-interaction.json).
 
@@ -5956,16 +5976,20 @@ Matcher: `{"hosts":["googleads.g.doubleclick.net"],"paths":["/pagead/interaction
 | `ai` | recommended | `{"format":{"kind":"non_empty"},"severity":"warning"}` | [ecosystem_reference](https://data.tweasel.org/data/requests?_next=174678%2Cinformed-consent%2C174678&_sort=id&dataset=informed-consent&scheme=https) |
 | `sigh` | recommended | `{"format":{"kind":"non_empty"},"severity":"warning"}` | [ecosystem_reference](https://data.tweasel.org/data/requests?_next=174678%2Cinformed-consent%2C174678&_sort=id&dataset=informed-consent&scheme=https) |
 | `label` | recommended | `{"format":{"kind":"non_empty"},"severity":"warning"}` | [ecosystem_reference](https://data.tweasel.org/data/requests?_next=174678%2Cinformed-consent%2C174678&_sort=id&dataset=informed-consent&scheme=https) |
+| `ad_mt` | optional | `{"severity":"warning","format":{"kind":"non_empty"}}` | [ecosystem_reference](https://urlscan.io/result/01a21614-1758-71dc-87b9-7a8516406f3e) |
+| `cid` | optional | `{"severity":"warning","format":{"kind":"non_empty"}}` | [ecosystem_reference](https://urlscan.io/result/01a21614-1758-71dc-87b9-7a8516406f3e) |
 
 | Rule | Assertion and condition | Severity | Authority |
 | --- | --- | --- | --- |
 | `vendor.google-ads-interaction.ai.repeated` | `{"kind":"max_occurrences","param":"ai","max_occurrences":1}` | warning | [ecosystem_reference](https://data.tweasel.org/data/requests?_next=174678%2Cinformed-consent%2C174678&_sort=id&dataset=informed-consent&scheme=https) |
 | `vendor.google-ads-interaction.sigh.repeated` | `{"kind":"max_occurrences","param":"sigh","max_occurrences":1}` | warning | [ecosystem_reference](https://data.tweasel.org/data/requests?_next=174678%2Cinformed-consent%2C174678&_sort=id&dataset=informed-consent&scheme=https) |
 | `vendor.google-ads-interaction.label.repeated` | `{"kind":"max_occurrences","param":"label","max_occurrences":1}` | warning | [ecosystem_reference](https://data.tweasel.org/data/requests?_next=174678%2Cinformed-consent%2C174678&_sort=id&dataset=informed-consent&scheme=https) |
+| `vendor.google-ads-interaction.ad_mt.repeated` | `{"kind":"max_occurrences","param":"ad_mt","max_occurrences":1}` | warning | [ecosystem_reference](https://urlscan.io/result/01a21614-1758-71dc-87b9-7a8516406f3e) |
+| `vendor.google-ads-interaction.cid.repeated` | `{"kind":"max_occurrences","param":"cid","max_occurrences":1}` | warning | [ecosystem_reference](https://urlscan.io/result/01a21614-1758-71dc-87b9-7a8516406f3e) |
 
 ## `vendor/google-ads-pcs-view`
 
-Observed pagead2 PCS views with uach_m or urlfix carry populated xai and sig fields. The check leaves sai and adurl open.
+Inspect xai and sig, duplicate marker keys and a supplied urlfix on pagead2 PCS views. Leave sai, adurl and client hints open.
 
 Manifest: [source](../crates/pixellint-core/rulepacks/vendor/google-ads-pcs-view.json).
 
@@ -5977,11 +6001,15 @@ Matcher: `{"hosts":["pagead2.googlesyndication.com"],"paths":["/pcs/view"],"quer
 | --- | --- | --- | --- |
 | `xai` | recommended | `{"format":{"kind":"non_empty"},"severity":"warning"}` | [ecosystem_reference](https://urlscan.io/result/01a09c8b-9bc6-76dc-8346-2e3bc0099538/) |
 | `sig` | recommended | `{"format":{"kind":"non_empty"},"severity":"warning"}` | [ecosystem_reference](https://urlscan.io/result/01a09c8b-9bc6-76dc-8346-2e3bc0099538/) |
+| `urlfix` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://urlscan.io/result/01a22cfb-7b16-75f4-b1e2-a1cf4020ca3d) |
+| `uach_m` | optional | `{"severity":"warning","format":{"kind":"non_empty"},"allow_empty":true}` | [ecosystem_reference](https://urlscan.io/result/01a22cfb-7b16-75f4-b1e2-a1cf4020ca3d) |
 
 | Rule | Assertion and condition | Severity | Authority |
 | --- | --- | --- | --- |
 | `vendor.google-ads-pcs-view.xai.repeated` | `{"kind":"max_occurrences","param":"xai","max_occurrences":1}` | warning | [ecosystem_reference](https://urlscan.io/result/01a09c8b-9bc6-76dc-8346-2e3bc0099538/) |
 | `vendor.google-ads-pcs-view.sig.repeated` | `{"kind":"max_occurrences","param":"sig","max_occurrences":1}` | warning | [ecosystem_reference](https://urlscan.io/result/01a09c8b-9bc6-76dc-8346-2e3bc0099538/) |
+| `vendor.google-ads-pcs-view.uach_m.repeated` | `{"kind":"max_occurrences","param":"uach_m","max_occurrences":1}` | warning | [ecosystem_reference](https://urlscan.io/result/01a22cfb-7b16-75f4-b1e2-a1cf4020ca3d) |
+| `vendor.google-ads-pcs-view.urlfix.repeated` | `{"kind":"max_occurrences","param":"urlfix","max_occurrences":1}` | warning | [ecosystem_reference](https://urlscan.io/result/01a22cfb-7b16-75f4-b1e2-a1cf4020ca3d) |
 
 ## `vendor/google-analytics-collect`
 
@@ -7346,7 +7374,7 @@ Path captures: `^/state/(?<placement_id>[^;/?]*);(?<creative_id>[^;/?]*);(?<vers
 
 ## `vendor/innovid-vast-error`
 
-Advisory checks for the error-code slot on the Innovid VAST error tracker. A supplied code uses three digits. The player expands the VAST ERRORCODE macro when it fires the tracker.
+Check the error macro or expanded code, repeated event fields and optional identifiers on the Innovid VAST error pixel. Other GIF actions stay outside this check.
 
 Manifest: [source](../crates/pixellint-core/rulepacks/vendor/innovid-vast-error.json).
 
@@ -7356,7 +7384,21 @@ Matcher: `{"hosts":["s.innovid.com"],"paths":["/1x1.gif"],"query_params_values":
 
 | Field | Requirement | Implemented checks | Authority |
 | --- | --- | --- | --- |
-| `event_value` | recommended | `{"severity":"warning","format":{"kind":"integer","min_digits":3,"max_digits":3}}` | [ecosystem_reference](https://github.com/InteractiveAdvertisingBureau/VAST4.x/blob/main/4.3.md#2362-media-player-details) |
+| `event_value` | recommended | `{"severity":"warning","format":{"kind":"vast_error_code"}}` | [ecosystem_reference](https://github.com/InteractiveAdvertisingBureau/VAST4.x/blob/main/4.3.md#2362-media-player-details) |
+| `action` | optional | `{"severity":"warning","format":{"kind":"non_empty"}}` | [ecosystem_reference](https://gist.github.com/twebburlyahoo/9de80917ff69fc670e62c807bc856813) |
+| `event_id` | optional | `{"severity":"warning","format":{"kind":"non_empty"}}` | [ecosystem_reference](https://gist.github.com/twebburlyahoo/9de80917ff69fc670e62c807bc856813) |
+| `client_id` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://gist.github.com/twebburlyahoo/9de80917ff69fc670e62c807bc856813) |
+| `video_id` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://gist.github.com/twebburlyahoo/9de80917ff69fc670e62c807bc856813) |
+| `channel_id` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://gist.github.com/twebburlyahoo/9de80917ff69fc670e62c807bc856813) |
+| `publisher_id` | optional | `{"severity":"warning","format":{"kind":"integer"}}` | [ecosystem_reference](https://gist.github.com/twebburlyahoo/9de80917ff69fc670e62c807bc856813) |
+| `project_hash` | optional | `{"severity":"warning","format":{"kind":"non_empty"}}` | [ecosystem_reference](https://gist.github.com/twebburlyahoo/9de80917ff69fc670e62c807bc856813) |
+| `placement_hash` | optional | `{"severity":"warning","format":{"kind":"non_empty"}}` | [ecosystem_reference](https://gist.github.com/twebburlyahoo/9de80917ff69fc670e62c807bc856813) |
+
+| Rule | Assertion and condition | Severity | Authority |
+| --- | --- | --- | --- |
+| `vendor.innovid-vast-error.event_value.repeated` | `{"kind":"max_occurrences","param":"event_value","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/twebburlyahoo/9de80917ff69fc670e62c807bc856813) |
+| `vendor.innovid-vast-error.action.repeated` | `{"kind":"max_occurrences","param":"action","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/twebburlyahoo/9de80917ff69fc670e62c807bc856813) |
+| `vendor.innovid-vast-error.event_id.repeated` | `{"kind":"max_occurrences","param":"event_id","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/twebburlyahoo/9de80917ff69fc670e62c807bc856813) |
 
 ## `vendor/innovid-video-progress`
 
@@ -12899,7 +12941,7 @@ Context: `{}`.
 
 ## `vendor/nativo-event-pixel`
 
-Template advisories for jadserve.postrelease.com/trk.gif with Nativo event-pixel fields. Checks blank generated values and the completeness of the published native response shape when ntv_fl is present. The VAST variant can omit ntv_fl. Generated values remain opaque.
+Check generated fields and native event assignments when ntv_fl is present. VAST pixels without ntv_fl keep their own event and ord formats.
 
 Manifest: [source](../crates/pixellint-core/rulepacks/vendor/nativo-event-pixel.json).
 
@@ -12914,11 +12956,14 @@ Matcher: `{"hosts":["jadserve.postrelease.com"],"paths":["/trk.gif"],"query_para
 | `ntv_fl` | optional | `{"severity":"warning"}` | [official_template](https://support.nativo.com/en/articles/11995686-ad-serving-response) |
 | `ntv_ht` | optional | `{"severity":"warning"}` | [official_template](https://support.nativo.com/en/articles/11995686-ad-serving-response) |
 | `ntv_ui` | optional | `{"severity":"warning","condition":{"kind":"exists","param":"ntv_fl"}}` | [official_template](https://support.nativo.com/en/articles/11995686-ad-serving-response) |
-| `ord` | optional | `{"allow_empty":true}` | [official_template](https://support.nativo.com/en/articles/11995686-ad-serving-response) |
+| `ord` | optional | `{"allow_empty":false,"condition":{"kind":"exists","param":"ntv_fl"},"severity":"warning"}` | [official_template](https://support.nativo.com/en/articles/11995686-ad-serving-response) |
 
 | Rule | Assertion and condition | Severity | Authority |
 | --- | --- | --- | --- |
 | `vendor.nativo-event-pixel.native_template_incomplete` | `{"kind":"required_with","when":"ntv_fl","requires":["ntv_at","ntv_a","ntv_ht","ntv_ui","ord"]}` | warning | [official_template](https://support.nativo.com/en/articles/11995686-ad-serving-response) |
+| `vendor.nativo-event-pixel.native_event_number` | `{"kind":"format","condition":{"kind":"exists","param":"ntv_fl"},"param":"ntv_at","format":{"kind":"integer"}}` | warning | [official_template](https://support.nativo.com/en/articles/11995686-ad-serving-response) |
+| `vendor.nativo-event-pixel.ntv_at.repeated` | `{"kind":"max_occurrences","param":"ntv_at","max_occurrences":1,"condition":{"kind":"exists","param":"ntv_fl"}}` | warning | [official_template](https://support.nativo.com/en/articles/11995686-ad-serving-response) |
+| `vendor.nativo-event-pixel.ord.repeated` | `{"kind":"max_occurrences","param":"ord","max_occurrences":1,"condition":{"kind":"exists","param":"ntv_fl"}}` | warning | [official_template](https://support.nativo.com/en/articles/11995686-ad-serving-response) |
 
 ## `vendor/naver-wcs-query`
 
@@ -15617,7 +15662,7 @@ Context: `{}`.
 
 ## `vendor/rtbhouse-impression`
 
-The observed Amsterdam impression URLs carry one opaque tk parameter. Check only tagged requests for empty or repeated tokens.
+Check tagged Amsterdam impression URLs for an empty, whitespace-only or repeated tk value. No token alphabet is assumed.
 
 Manifest: [source](../crates/pixellint-core/rulepacks/vendor/rtbhouse-impression.json).
 
@@ -15627,7 +15672,7 @@ Matcher: `{"hosts":["ams.creativecdn.com"],"paths":["/ad/imp-tags"],"query_param
 
 | Field | Requirement | Implemented checks | Authority |
 | --- | --- | --- | --- |
-| `tk` | optional | `{"format":{"kind":"non_empty"},"severity":"warning"}` | [ecosystem_reference](https://whogetsmydata.com/website/emucr.com) |
+| `tk` | optional | `{"format":{"kind":"regex","pattern":"\\S"},"severity":"warning"}` | [ecosystem_reference](https://whogetsmydata.com/scan/142728) |
 
 | Rule | Assertion and condition | Severity | Authority |
 | --- | --- | --- | --- |
@@ -17391,7 +17436,7 @@ Context: `{}`.
 
 ## `vendor/the-trade-desk-video`
 
-Advisory validation of the event name, opaque identifiers and event-specific slots shown in published The Trade Desk VAST exports. The event name accepts additional callback events.
+Check event and identifier assignments, the asset slot for start and error events and the error-code macro on error callbacks. Additional events remain open.
 
 Manifest: [source](../crates/pixellint-core/rulepacks/vendor/the-trade-desk-video.json).
 
@@ -17405,7 +17450,15 @@ Matcher: `{"hosts":["enduser.adsrvr.org"],"paths":["/enduser/video/"],"query_par
 | `imp` | recommended | `{"format":{"kind":"non_empty"},"severity":"warning"}` | [ecosystem_reference](https://gist.github.com/HenryCard/f4153639802807019acab76a70b21a32) |
 | `crid` | recommended | `{"format":{"kind":"non_empty"},"severity":"warning"}` | [ecosystem_reference](https://gist.github.com/HenryCard/f4153639802807019acab76a70b21a32) |
 | `ast` | recommended | `{"allow_empty":true,"condition":{"kind":"value_in","param":"ve","values":["error","start"]},"severity":"warning"}` | [ecosystem_reference](https://gist.github.com/HenryCard/f4153639802807019acab76a70b21a32) |
-| `vec` | recommended | `{"format":{"kind":"regex","pattern":"^(?:[0-9]{3}\|\\[ERRORCODE\\])$"},"condition":{"kind":"value_in","param":"ve","values":["error"]},"severity":"warning"}` | [ecosystem_reference](https://gist.github.com/HenryCard/f4153639802807019acab76a70b21a32) |
+| `vec` | recommended | `{"format":{"kind":"vast_error_code"},"condition":{"kind":"value_in","param":"ve","values":["error"]},"severity":"warning"}` | [ecosystem_reference](https://gist.github.com/HenryCard/f4153639802807019acab76a70b21a32) |
+
+| Rule | Assertion and condition | Severity | Authority |
+| --- | --- | --- | --- |
+| `vendor.the-trade-desk-video.vec.repeated` | `{"kind":"max_occurrences","param":"vec","max_occurrences":1,"condition":{"kind":"value_in","param":"ve","values":["error"]}}` | warning | [ecosystem_reference](https://gist.github.com/MuhammadAhsanullahII/3c669121abbb279cd53f1bde97f37f6c) |
+| `vendor.the-trade-desk-video.ve.repeated` | `{"kind":"max_occurrences","param":"ve","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/MuhammadAhsanullahII/3c669121abbb279cd53f1bde97f37f6c) |
+| `vendor.the-trade-desk-video.imp.repeated` | `{"kind":"max_occurrences","param":"imp","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/MuhammadAhsanullahII/3c669121abbb279cd53f1bde97f37f6c) |
+| `vendor.the-trade-desk-video.crid.repeated` | `{"kind":"max_occurrences","param":"crid","max_occurrences":1}` | warning | [ecosystem_reference](https://gist.github.com/MuhammadAhsanullahII/3c669121abbb279cd53f1bde97f37f6c) |
+| `vendor.the-trade-desk-video.ast.repeated` | `{"kind":"max_occurrences","param":"ast","max_occurrences":1,"condition":{"kind":"value_in","param":"ve","values":["start","error"]}}` | warning | [ecosystem_reference](https://gist.github.com/MuhammadAhsanullahII/3c669121abbb279cd53f1bde97f37f6c) |
 
 ## `vendor/the-trade-desk`
 

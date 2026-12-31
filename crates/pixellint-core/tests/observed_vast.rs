@@ -178,3 +178,47 @@ fn auto_selection_respects_stronger_rules_and_exclusions() {
             .all(|p| p.plugin_id != OBSERVED_VAST_ID)
     );
 }
+
+#[test]
+fn optional_decimal_fields_never_select_a_callback() {
+    let pack = ObservedVastRulePack::default();
+    for (route, key, markers) in [
+        (
+            "beacons.extremereach.io/duration",
+            "companion_id",
+            "cid=2&creative_id=1",
+        ),
+        (
+            "stats.sxp.smartclip.net/count",
+            "net",
+            "type=start&iid=test",
+        ),
+        (
+            "stats.sxp.smartclip.net/count",
+            "plgid",
+            "type=start&iid=test",
+        ),
+    ] {
+        let base = format!("https://{route}?");
+        let first = markers.split_once('&').unwrap().0;
+        assert!(!pack.supports(&tracker(&format!("{base}{first}&{key}=bad"))));
+        for value in ["0", "238", "[CACHEBUSTING]"] {
+            let url = tracker(&format!("{base}{markers}&{key}={value}"));
+            assert!(pack.supports(&url));
+            assert!(pack.validate(&url).violations.is_empty());
+        }
+        for (tail, suffix) in [
+            ("letter".to_string(), "digits"),
+            (String::new(), "empty"),
+            (format!("2&{key}=1"), "repeated"),
+        ] {
+            let url = tracker(&format!("{base}{markers}&{key}={tail}"));
+            let report = pack.validate(&url);
+            assert_eq!(report.violations.len(), 1);
+            let v = &report.violations[0];
+            assert_eq!(v.code, format!("vendor.observed-vast.query.{suffix}"));
+            assert_eq!(v.source.level, RuleSourceLevel::Heuristic);
+            assert_eq!(v.severity, Severity::Warning);
+        }
+    }
+}

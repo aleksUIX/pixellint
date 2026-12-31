@@ -244,6 +244,7 @@ defect.
 | `url` | `require_https` | the percent-decoded value parses as an absolute URL |
 | `hex` | `length` | the value is exactly `length` lowercase hex characters, for hashed identifiers |
 | `ip` | optional `version`: `v4` or `v6`, `exclude_ranges` | the value parses as an IP address literal of the specified family outside the declared CIDR ranges |
+| `vast_error_code` | none | three ASCII digits or the complete `[ERRORCODE]` macro. Flags other known IAB bracket macros and extra text around the macro. Private placeholders stay unresolved. No registry membership check. |
 | `ip_chain` | none | every comma-separated entry is an IPv4 or IPv6 literal, after trimming space/tab padding; a complete unresolved macro entry is skipped independently, so an invalid literal neighbor still fails |
 | `datetime_formats` | nonempty `formats` | a calendar-valid second-resolution representation selected from `us12_hour`, `us24_hour`, `iso_local`, `iso_offset`, or `iso_named_timezone`; ISO forms accept a space or uppercase T separator |
 | `datetime` | `require_timezone`, `allow_date_only`, `allow_basic`, `allow_space_separator`, `allow_javascript_date`, `allow_unpadded_date` | calendar-valid date and time; alternate forms and ECMA-262 Date string output are opt-in |

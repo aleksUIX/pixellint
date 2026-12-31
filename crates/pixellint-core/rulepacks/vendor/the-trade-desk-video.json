@@ -1,7 +1,7 @@
 {
   "id": "vendor/the-trade-desk-video",
   "display_name": "The Trade Desk VAST video callback",
-  "description": "Advisory validation of the event name, opaque identifiers and event-specific slots shown in published The Trade Desk VAST exports. The event name accepts additional callback events.",
+  "description": "Check event and identifier assignments, the asset slot for start and error events and the error-code macro on error callbacks. Additional events remain open.",
   "vendor": "thetradedesk",
   "source_level": "ecosystem_reference",
   "docs": "https://gist.github.com/HenryCard/f4153639802807019acab76a70b21a32",
@@ -69,8 +69,7 @@
       "name": "vec",
       "requirement": "recommended",
       "format": {
-        "kind": "regex",
-        "pattern": "^(?:[0-9]{3}|\\[ERRORCODE\\])$"
+        "kind": "vast_error_code"
       },
       "condition": {
         "kind": "value_in",
@@ -80,8 +79,75 @@
         ]
       },
       "severity": "warning",
-      "description": "The published error callback uses the VAST error code macro in vec. A player substitutes a three-digit VAST error code.",
+      "description": "The player substitutes a three-digit VAST error code in this field. Other standard VAST macros supply different data.",
       "fix_hint": "Keep [ERRORCODE] in the generated VAST tag or use the VAST error code reported by the player."
+    }
+  ],
+  "rules": [
+    {
+      "code": "vendor.the-trade-desk-video.vec.repeated",
+      "kind": "max_occurrences",
+      "param": "vec",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns vec once. Multiple assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the vec assignments with the original callback and keep the intended one.",
+      "doc": "https://gist.github.com/MuhammadAhsanullahII/3c669121abbb279cd53f1bde97f37f6c",
+      "condition": {
+        "kind": "value_in",
+        "param": "ve",
+        "values": [
+          "error"
+        ]
+      }
+    },
+    {
+      "code": "vendor.the-trade-desk-video.ve.repeated",
+      "kind": "max_occurrences",
+      "param": "ve",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns ve once. Multiple assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the ve assignments with the original callback and keep the intended one.",
+      "doc": "https://gist.github.com/MuhammadAhsanullahII/3c669121abbb279cd53f1bde97f37f6c"
+    },
+    {
+      "code": "vendor.the-trade-desk-video.imp.repeated",
+      "kind": "max_occurrences",
+      "param": "imp",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns imp once. Multiple assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the imp assignments with the original callback and keep the intended one.",
+      "doc": "https://gist.github.com/MuhammadAhsanullahII/3c669121abbb279cd53f1bde97f37f6c"
+    },
+    {
+      "code": "vendor.the-trade-desk-video.crid.repeated",
+      "kind": "max_occurrences",
+      "param": "crid",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns crid once. Multiple assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the crid assignments with the original callback and keep the intended one.",
+      "doc": "https://gist.github.com/MuhammadAhsanullahII/3c669121abbb279cd53f1bde97f37f6c"
+    },
+    {
+      "code": "vendor.the-trade-desk-video.ast.repeated",
+      "kind": "max_occurrences",
+      "param": "ast",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns ast once. Multiple assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the ast assignments with the original callback and keep the intended one.",
+      "doc": "https://gist.github.com/MuhammadAhsanullahII/3c669121abbb279cd53f1bde97f37f6c",
+      "condition": {
+        "kind": "value_in",
+        "param": "ve",
+        "values": [
+          "start",
+          "error"
+        ]
+      }
     }
   ]
 }

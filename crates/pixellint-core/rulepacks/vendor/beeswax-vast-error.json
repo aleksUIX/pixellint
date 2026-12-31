@@ -1,20 +1,26 @@
 {
   "id": "vendor/beeswax-vast-error",
   "display_name": "Beeswax VAST error callback",
-  "description": "Advisory checks for the opaque event token and VAST error code in the published Beeswax wrapper's error callback.",
+  "description": "Check the Beeswax wrapper for a single event token and a single error code. Preserve [ERRORCODE] until playback.",
   "vendor": "beeswax",
   "source_level": "ecosystem_reference",
   "docs": "https://gist.github.com/Screencore/a44264142e50d7f1de02422cdc4fc409",
   "match": {
-    "hosts": ["us-east-1.event.prod.bidr.io"],
-    "paths": ["/log/vasterror"]
+    "hosts": [
+      "us-east-1.event.prod.bidr.io"
+    ],
+    "paths": [
+      "/log/vasterror"
+    ]
   },
   "params": [
     {
       "name": "error_event",
       "requirement": "recommended",
       "severity": "warning",
-      "format": {"kind": "non_empty"},
+      "format": {
+        "kind": "non_empty"
+      },
       "description": "The published Beeswax wrapper supplies a generated error_event token.",
       "fix_hint": "Restore the error_event value from the generated Beeswax wrapper."
     },
@@ -22,10 +28,34 @@
       "name": "error_code",
       "requirement": "recommended",
       "severity": "warning",
-      "format": {"kind": "integer", "min_digits": 3, "max_digits": 3},
-      "description": "The published wrapper uses the ERRORCODE macro. The player substitutes the three-digit VAST error code.",
+      "format": {
+        "kind": "vast_error_code"
+      },
+      "description": "The player substitutes a three-digit VAST error code in this field. Other standard VAST macros supply different data.",
       "fix_hint": "Keep the ERRORCODE macro in the template and let the player substitute the VAST error code.",
       "doc": "https://github.com/InteractiveAdvertisingBureau/VAST4.x/blob/main/4.3.md#2362-media-player-details"
+    }
+  ],
+  "rules": [
+    {
+      "code": "vendor.beeswax-vast-error.error_code.repeated",
+      "kind": "max_occurrences",
+      "param": "error_code",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns error_code once. Multiple assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the error_code assignments with the original callback and keep the intended one.",
+      "doc": "https://gist.github.com/Screencore/a44264142e50d7f1de02422cdc4fc409"
+    },
+    {
+      "code": "vendor.beeswax-vast-error.error_event.repeated",
+      "kind": "max_occurrences",
+      "param": "error_event",
+      "max_occurrences": 1,
+      "severity": "warning",
+      "message": "The reference callback assigns error_event once. Multiple assignments make the intended value ambiguous.",
+      "fix_hint": "Compare the error_event assignments with the original callback and keep the intended one.",
+      "doc": "https://gist.github.com/Screencore/a44264142e50d7f1de02422cdc4fc409"
     }
   ]
 }

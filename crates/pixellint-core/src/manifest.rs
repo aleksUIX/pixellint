@@ -80,6 +80,8 @@ pub enum Requirement {
 pub enum ValueFormat {
     /// Any non-empty value.
     NonEmpty,
+    /// A three-digit player error or a VAST error-code placeholder.
+    VastErrorCode,
     /// A JSON numeric value inside at least one inclusive interval.
     NumericRanges { ranges: Vec<NumericRange> },
     /// Decimal digits only, with optional length bounds.
@@ -4880,15 +4882,6 @@ impl ManifestRulePack {
                 continue;
             }
 
-            // Unexpanded macros are the core pack's business. Checking the
-            // literal macro text against a value format would double-report the
-            // same defect with a worse message.
-            if contains_macro(param.value.as_ref())
-                && !matches!(contract.format, Some(ValueFormat::IpChain))
-            {
-                continue;
-            }
-
             // A value format describes a scalar. When the same field is also
             // accepted as a list, the list itself is checked element by element
             // by the contract written for it.
@@ -4900,6 +4893,11 @@ impl ManifestRulePack {
                 continue;
             };
 
+            // Defer unresolved values to core unless the format knows how
+            // to validate the macro itself or its literal neighbors.
+            if format_has_unresolved_macro(format, param.value.as_ref()) {
+                continue;
+            }
             if let Some(reason) =
                 format_violation(format, compiled.regex.as_ref(), normalized_value.as_ref())
             {
@@ -7019,12 +7017,31 @@ fn in_cidr(address: std::net::IpAddr, network: std::net::IpAddr, prefix: u8) -> 
 }
 
 fn format_has_unresolved_macro(format: &ValueFormat, value: &str) -> bool {
-    !matches!(format, ValueFormat::IpChain) && contains_macro(value)
+    !matches!(format, ValueFormat::IpChain | ValueFormat::VastErrorCode) && contains_macro(value)
 }
 
 fn format_violation(format: &ValueFormat, regex: Option<&Regex>, value: &str) -> Option<String> {
     match format {
         ValueFormat::NonEmpty => None,
+        ValueFormat::VastErrorCode => {
+            if value == "[ERRORCODE]" || (value.len() == 3 && value.bytes().all(|b| b.is_ascii_digit())) {
+                return None;
+            }
+            // Private substitutions are unknown. A known IAB macro in this slot
+            // has defined semantics, even when surrounded by other text.
+            let spans = detect_macro_spans(value);
+            let has_vast_macro = spans.iter().any(|span| {
+                if span.syntax != crate::MacroSyntax::Bracket {
+                    return false;
+                }
+                let name = &value[span.start + 1..span.end - 1];
+                crate::VAST_MACROS.binary_search(&name).is_ok()
+            });
+            if !spans.is_empty() && !has_vast_macro {
+                return None;
+            }
+            Some("should contain [ERRORCODE] alone or three ASCII digits from the player.".into())
+        }
         ValueFormat::NumericRanges { ranges } => {
             let matched = ranges.iter().any(|range| {
                 matches!(
