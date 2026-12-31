@@ -29,7 +29,7 @@ fn slot_value(slot: u8, value: &[u8]) -> bool {
             let digits = value.strip_prefix(b"-").unwrap_or(value);
             !digits.is_empty() && digits.iter().all(u8::is_ascii_digit)
         }
-        b'd' | b'e' | b'f' => value == b"true" || value == b"false",
+        b'd'..=b'f' => value == b"true" || value == b"false",
         b'g' | b'h' => TYPES.contains(&value),
         _ => true,
     }

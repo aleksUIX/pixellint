@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-## 0.61.0 - 2026-12-30
+## 0.61.1 - 2026-12-30
 
 - Add a VAST-only fallback with 183 profiles across 218 exact hosts. It runs when no selected endpoint contract applies. Findings are heuristic warnings. Report `vendor/observed-vast` separately in coverage metrics or disable it with `--except vendor/observed-vast`.
 - Add advisory checks for RTB House impression tokens, Google Ads PCS views and non-live interactions, The Trade Desk video events, DoubleVerify VAST actions, and Innovid and Beeswax VAST error callbacks.
