@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+## 0.62.0 - 2026-12-30
+
+- Add `vast_error_code` to the rulepack schema and `ValueFormat::VastErrorCode` to the Rust API. Downstream exhaustive matches on `ValueFormat` need to handle the new variant.
 - Check supplied Extreme Reach `companion_id` and Smartclip `net` and `plgid` values after a heuristic VAST match. These fields cannot select a profile.
 - Warn when Beeswax, Innovid or The Trade Desk error callbacks use another standard VAST macro in place of `[ERRORCODE]`. Check repeated event fields and optional Innovid identifiers.
 - Check DoubleVerify action and identifier assignments, Google Ads interaction and PCS marker fields, native Nativo event numbers and whitespace-only RTB House impression tokens. Keep optional fields optional.
