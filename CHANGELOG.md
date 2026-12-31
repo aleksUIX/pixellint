@@ -2,11 +2,12 @@
 
 ## Unreleased
 
-- Add a VAST-only fallback for observed callback formats. Findings are heuristic warnings. Report `vendor/observed-vast` separately in coverage metrics or disable it with `--except vendor/observed-vast`.
+## 0.61.0 - 2026-12-30
 
+- Add a VAST-only fallback with 183 profiles across 218 exact hosts. It runs when no selected endpoint contract applies. Findings are heuristic warnings. Report `vendor/observed-vast` separately in coverage metrics or disable it with `--except vendor/observed-vast`.
 - Add advisory checks for RTB House impression tokens, Google Ads PCS views and non-live interactions, The Trade Desk video events, DoubleVerify VAST actions, and Innovid and Beeswax VAST error callbacks.
-- Flag literal amp;cn and amp;et keys in extracted FreeWheel VAST trackers. Keep VAST-only packs out of HTTP captures.
-- Warn when a Nativo native event supplies ntv_fl without a populated ntv_ui.
+- Flag literal `amp;cn` and `amp;et` keys in extracted FreeWheel VAST trackers. Keep VAST-only packs out of HTTP captures.
+- Warn when a Nativo native event supplies `ntv_fl` without a populated `ntv_ui`.
 
 ## 0.60.0 - 2026-12-16
 
